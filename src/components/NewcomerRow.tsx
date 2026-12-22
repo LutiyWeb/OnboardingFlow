@@ -7,13 +7,15 @@ import Icon from './Icon'
 import OnboardingTimeline from './OnboardingTimeline'
 import StatusBadge from './StatusBadge'
 
-export default function NewcomerRow({ person, view }: { person: Newcomer; view: NewcomerView }) {
+export default function NewcomerRow({ person, view, onOpen }: {
+  person: Newcomer; view: NewcomerView; onOpen: () => void
+}) {
   const { current } = view
 
   return (
     <li className="newcomer">
       <div className="newcomer__name">
-        <h2>{person.name}</h2>
+        <h2><button type="button" aria-haspopup="dialog" onClick={onOpen}>{person.name}</button></h2>
         <p>{positionPlans[person.position].title}</p>
       </div>
       <div className="newcomer__stage">

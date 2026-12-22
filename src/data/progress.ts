@@ -1,5 +1,5 @@
 import { addDays, daysBetween, formatDays } from './dates'
-import type { Newcomer, StageRecord } from './newcomers'
+import type { Feedback, Newcomer, StageRecord } from './newcomers'
 import { positionPlans } from './plans'
 import type { StageTemplate } from './plans'
 
@@ -121,4 +121,37 @@ const statusOrder: Status[] = ['delayed', 'first-day', 'on-track', 'completed']
 export function compareByUrgency(a: NewcomerView, b: NewcomerView) {
   return statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status) ||
     b.delay - a.delay || a.finishDate.localeCompare(b.finishDate)
+}
+
+function changeStage(person: Newcomer, stageId: string, change: (record: StageRecord) => StageRecord): Newcomer {
+  return { ...person, stages: person.stages.map((record) => record.stageId === stageId ? change(record) : record) }
+}
+
+export function toggleItem(person: Newcomer, stageId: string, itemId: string) {
+  return changeStage(person, stageId, (record) => ({
+    ...record,
+    doneItems: record.doneItems.includes(itemId)
+      ? record.doneItems.filter((id) => id !== itemId)
+      : [...record.doneItems, itemId],
+  }))
+}
+
+export function saveFeedback(person: Newcomer, stageId: string, feedback: Feedback) {
+  return changeStage(person, stageId, (record) => ({
+    ...record, feedback: { clear: feedback.clear.trim(), unclear: feedback.unclear.trim() },
+  }))
+}
+
+export function completeStage(person: Newcomer, feedback: Feedback, today: string) {
+  const current = person.stages.find((record) => record.completedOn === null)
+  if (!current) return person
+  return saveFeedback(
+    changeStage(person, current.stageId, (record) => ({ ...record, completedOn: today })), current.stageId, feedback,
+  )
+}
+
+/** Повертає в роботу останній завершений етап. Пункти й фідбек лишаються. */
+export function undoCompletion(person: Newcomer) {
+  const last = person.stages.filter((record) => record.completedOn !== null).pop()
+  return last ? changeStage(person, last.stageId, (record) => ({ ...record, completedOn: null })) : person
 }

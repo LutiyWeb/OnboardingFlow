@@ -31,7 +31,7 @@ body {
   background: var(--bg);
 }
 svg { display: block; flex: none; }
-button, input { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .55; cursor: default; }
 ul, ol { list-style: none; }
@@ -58,6 +58,11 @@ p { color: var(--text-muted); }
   color: white;
   &:hover:enabled { background: var(--accent-dark); }
 }
+.button--outline {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  &:hover:enabled { background: #f6f4ff; border-color: #ccc5f6; color: var(--accent-dark); }
+}
 .icon-button {
   min-height: 36px;
   width: 36px;
@@ -75,7 +80,7 @@ p { color: var(--text-muted); }
   font-weight: 600;
   font-size: 13px;
 }
-.field input {
+.field input, .field textarea {
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 9px 11px;
@@ -87,5 +92,6 @@ p { color: var(--text-muted); }
   font-weight: 400;
   &:focus { border-color: var(--accent); outline: 2px solid #6050d925; outline-offset: 0; }
 }
+.field textarea { resize: vertical; }
 input::placeholder { color: #707991; }
 .form-error { color: #9f253a; font-size: 13px; }

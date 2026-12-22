@@ -1,0 +1,102 @@
+import { useRef, useState } from 'react'
+import { formatDate, formatDays, plural } from '../data/dates'
+import type { Feedback } from '../data/newcomers'
+import type { PlanItem } from '../data/plans'
+import type { StageState, StageView } from '../data/progress'
+import FeedbackForm from './FeedbackForm'
+import Icon from './Icon'
+
+const stateLabels: Record<StageState, string> = { completed: 'Завершено', current: 'Поточний', upcoming: 'Попереду' }
+
+function actualText(stage: StageView) {
+  const { state, startedOn, actualDays, record } = stage
+  if (state === 'upcoming' || startedOn === null) return 'Ще не почався'
+  if (state === 'current') {
+    return actualDays === 0 ? 'Почнеться завтра' : `Триває ${formatDays(actualDays)}, з ${formatDate(startedOn)}`
+  }
+  if (actualDays === 0) return `Того ж дня, ${formatDate(startedOn)}`
+  return `${formatDays(actualDays)}, ${formatDate(startedOn)} – ${formatDate(record.completedOn ?? startedOn)}`
+}
+
+export default function StageCard({ stage, number, canUndo, onToggleItem, onComplete, onUndo, onFeedback }: {
+  stage: StageView
+  number: number
+  canUndo: boolean
+  onToggleItem: (itemId: string) => void
+  onComplete: (feedback: Feedback) => void
+  onUndo: () => void
+  onFeedback: (feedback: Feedback) => void
+}) {
+  const [editing, setEditing] = useState(false)
+  const summary = useRef<HTMLElement>(null)
+  const { state, record, items } = stage
+  const { clear, unclear } = record.feedback
+  const left = items.length - record.doneItems.length
+
+  // Натиснута кнопка зникає, тому фокус переходить на заголовок етапу.
+  function finish(action: () => void) {
+    action()
+    setEditing(false)
+    summary.current?.focus()
+  }
+
+  function group(title: string, kind: PlanItem['kind']) {
+    return (
+      <fieldset className="stage__items" disabled={state === 'upcoming'}>
+        <legend>{title}</legend>
+        {items.filter((item) => item.kind === kind).map((item) => (
+          <label key={item.id}>
+            <input type="checkbox" checked={record.doneItems.includes(item.id)} onChange={() => onToggleItem(item.id)} />
+            {item.title}
+          </label>
+        ))}
+      </fieldset>
+    )
+  }
+
+  return (
+    <li>
+      <details className={`stage stage--${state}`} open={state === 'current' || canUndo}>
+        <summary ref={summary}>
+          <Icon name="chevron" size={16} />
+          <span className="stage__title">{number}. {stage.title}</span>
+          <span className="stage__state">{stateLabels[state]}</span>
+        </summary>
+        <div className="stage__body">
+          {stage.delay > 0 && <p className="stage__delay"><Icon name="alert" size={15} />Довше, ніж орієнтовно, на {formatDays(stage.delay)}</p>}
+          <dl className="facts">
+            <div><dt>Орієнтовно</dt><dd>{formatDays(stage.days)}</dd></div>
+            <div><dt>Фактично</dt><dd>{actualText(stage)}</dd></div>
+            <div><dt>Відповідальний</dt><dd>{record.responsible}</dd></div>
+          </dl>
+          {group('Процеси', 'process')}
+          {group('Документи', 'document')}
+
+          {!editing && (clear || unclear) && (
+            <dl className="feedback">
+              {clear && <div><dt>Стало зрозуміло</dt><dd>{clear}</dd></div>}
+              {unclear && <div className="feedback__unclear"><dt>Лишилося незрозумілим</dt><dd>{unclear}</dd></div>}
+            </dl>
+          )}
+          {editing && (
+            <FeedbackForm initial={record.feedback}
+              submitLabel={state === 'current' ? 'Завершити етап' : 'Зберегти'}
+              note={state === 'current' && left > 0 ? `Не відмічено ${plural(left, 'пункт', 'пункти', 'пунктів')}. Етап усе одно можна завершити.` : undefined}
+              onSubmit={(feedback) => finish(() => state === 'current' ? onComplete(feedback) : onFeedback(feedback))}
+              onCancel={() => finish(() => {})} />
+          )}
+          {!editing && state !== 'upcoming' && (
+            <div className="actions">
+              {state === 'current'
+                ? <button type="button" className="button button--primary" onClick={() => setEditing(true)}>Завершити етап…</button>
+                : <button type="button" className="button button--outline" onClick={() => setEditing(true)}>
+                    {clear || unclear ? 'Змінити фідбек' : 'Додати фідбек'}
+                  </button>}
+              {canUndo && <button type="button" className="button button--outline" onClick={() => finish(onUndo)}>Повернути в роботу</button>}
+            </div>
+          )}
+        </div>
+      </details>
+    </li>
+  )
+}
