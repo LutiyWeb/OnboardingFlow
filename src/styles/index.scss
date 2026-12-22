@@ -184,7 +184,7 @@ h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
   text-underline-offset: 4px;
   &:hover { text-decoration-color: var(--text); }
 }
-.surface { border: 1px solid var(--line); border-radius: 8px; background: var(--primary-surface); }
+.surface { border-radius: 8px; background: var(--primary-surface); box-shadow: var(--tile-shadow); }
 .notice {
   margin-bottom: 16px;
   padding: 8px 12px;
