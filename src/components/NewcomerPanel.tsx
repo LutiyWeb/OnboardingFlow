@@ -24,6 +24,16 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
     if (!dialog.current?.open) dialog.current?.showModal()
   }, [])
 
+  // Поточний етап змінився: список етапів створюється заново, розкритий лише поточний, фокус іде на нього.
+  const stageList = useRef<HTMLOListElement>(null)
+  const currentId = current?.id
+  const shownId = useRef(currentId)
+  useEffect(() => {
+    if (shownId.current === currentId) return
+    shownId.current = currentId
+    stageList.current?.querySelector<HTMLElement>('.stage--current > summary, li:last-child > .stage--completed > summary')?.focus()
+  }, [currentId])
+
   // Подія close приходить із запізненням, тому список оновлюємо одразу.
   function close() {
     dialog.current?.close()
@@ -66,7 +76,7 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
             </section>
           )}
           <h3>Етапи</h3>
-          <ol className="stages">
+          <ol className="stages" ref={stageList} key={currentId ?? 'completed'}>
             {view.stages.map((stage, index) => (
               <StageCard key={stage.id} stage={stage} number={index + 1} canUndo={stage === view.lastCompleted}
                 onToggleItem={(itemId) => onChange((value) => toggleItem(value, stage.id, itemId))}

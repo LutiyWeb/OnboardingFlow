@@ -68,16 +68,35 @@
     gap: 8px;
     padding: 12px 16px;
     border-radius: 8px;
+    // Липка шапка панелі не закриває заголовок, коли на нього переходить фокус.
+    scroll-margin-top: 96px;
     list-style: none;
     cursor: pointer;
     &::-webkit-details-marker { display: none; }
-    svg { color: var(--text-secondary); }
+    > svg { color: var(--text-secondary); }
+    &:hover .stage__title { color: var(--text); }
   }
-  &[open] summary svg { transform: rotate(90deg); }
+  &[open] summary > svg { transform: rotate(90deg); }
 }
-.stage__title { flex: 1; min-width: 0; font-weight: 500; }
-.stage__state { color: var(--text-secondary); font-size: 13px; }
-.stage--current .stage__state { color: var(--accent); font-weight: 500; }
+.stage__marker { display: grid; place-items: center; width: 16px; height: 16px; flex: none; color: var(--accent); }
+.stage__title { flex: 1; min-width: 0; color: var(--text-secondary); }
+.stage__state { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+// Пройдений — галочка на тлі, поточний — акцентна рамка, майбутній — порожнє коло й пунктир.
+.stage--completed { border-color: transparent; background: var(--primary-bg); }
+.stage--upcoming {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  .stage__marker { border: 1px solid var(--text-secondary); border-radius: 50%; }
+}
+.stage--current {
+  --stage-color: var(--accent);
+  border-color: var(--stage-color);
+  &.is-delayed { --stage-color: var(--alarm); }
+  .stage__marker { border: 5px solid var(--stage-color); border-radius: 50%; }
+  .stage__title { color: var(--text); font-weight: 500; }
+  .stage__state { color: var(--stage-color); font-weight: 500; }
+}
 .stage__body { display: grid; gap: 16px; padding: 4px 16px 16px 40px; }
 .stage__items {
   border: 0;

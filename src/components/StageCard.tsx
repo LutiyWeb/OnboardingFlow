@@ -8,6 +8,23 @@ import Icon from './Icon'
 
 const stateLabels: Record<StageState, string> = { completed: 'Завершено', current: 'Поточний', upcoming: 'Попереду' }
 
+function StageSummary({ stage, number }: { stage: StageView; number: number }) {
+  const { state, record } = stage
+  return (
+    <>
+      <span className="stage__marker">{state === 'completed' && <Icon name="check" size={16} />}</span>
+      <span className="stage__title">{number}. {stage.title}</span>
+      <span className="stage__state">
+        {state !== 'current' && <span className="sr-only">{stateLabels[state]}, </span>}
+        {state === 'completed' && record.completedOn && formatDate(record.completedOn)}
+        {state === 'current' && stateLabels.current}
+        {state === 'upcoming' && `орієнтовно ${formatDays(stage.days)}`}
+      </span>
+      <Icon name="chevron" size={16} />
+    </>
+  )
+}
+
 function actualText(stage: StageView) {
   const { state, startedOn, actualDays, record } = stage
   if (state === 'upcoming' || startedOn === null) return 'Ще не почався'
@@ -33,7 +50,7 @@ export default function StageCard({ stage, number, canUndo, onToggleItem, onComp
   const { clear, unclear } = record.feedback
   const left = items.length - record.doneItems.length
 
-  // Натиснута кнопка зникає, тому фокус переходить на заголовок етапу.
+  // Форма зникає, тому фокус переходить на заголовок етапу. Коли змінюється поточний етап, фокус переносить панель.
   function finish(action: () => void) {
     action()
     setEditing(false)
@@ -56,12 +73,8 @@ export default function StageCard({ stage, number, canUndo, onToggleItem, onComp
 
   return (
     <li>
-      <details className={`stage stage--${state}`} open={state === 'current' || canUndo}>
-        <summary ref={summary}>
-          <Icon name="chevron" size={16} />
-          <span className="stage__title">{number}. {stage.title}</span>
-          <span className="stage__state">{stateLabels[state]}</span>
-        </summary>
+      <details className={`stage stage--${state}` + (stage.delay > 0 ? ' is-delayed' : '')} open={state === 'current'}>
+        <summary ref={summary}><StageSummary stage={stage} number={number} /></summary>
         <div className="stage__body">
           <dl className="facts">
             <div><dt>Орієнтовно</dt><dd>{formatDays(stage.days)}</dd></div>
