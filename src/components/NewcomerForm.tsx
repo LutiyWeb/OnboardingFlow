@@ -27,6 +27,8 @@ export default function NewcomerForm({ today, onAdd, onClose }: {
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal()
+    // showModal ставить фокус на хрестик, а заповнення починається з імені.
+    form.current?.querySelector('input')?.focus()
   }, [])
   useToastsInside(dialog)
 
@@ -84,7 +86,7 @@ export default function NewcomerForm({ today, onAdd, onClose }: {
         </header>
         <form className="panel__body" ref={form} onSubmit={submit} noValidate>
           <label className="field">Ім’я та прізвище
-            <input value={name} maxLength={80} autoFocus autoComplete="off" required {...describe('name')}
+            <input value={name} maxLength={80} autoComplete="off" required {...describe('name')}
               onChange={(event) => setName(event.target.value)} />
             {errorText('name')}
           </label>
