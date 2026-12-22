@@ -1,4 +1,11 @@
-.shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100dvh; }
+.shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100dvh;
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  transition: grid-template-columns var(--duration-base) var(--ease-out);
+  &.is-collapsed { grid-template-columns: 60px minmax(0, 1fr); }
+}
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; }
 .brand__logo {
   display: grid;
@@ -15,21 +22,23 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   height: 100dvh;
   padding: 24px 12px 16px;
   background: var(--secondary);
   color: var(--secondary-text);
-  .brand { padding-inline: 8px; }
-  .icon-button { color: var(--secondary-text-muted); }
-  .icon-button:hover { background: rgb(0 0 0 / .05); color: var(--secondary-text); }
+  .brand { padding-left: 4px; overflow: hidden; }
 }
-.sidebar__nav { display: grid; gap: 4px; margin-top: 24px; }
+.brand__logo { flex: none; }
+.sidebar__nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 24px; }
 .nav-item {
   display: flex;
   align-items: center;
   gap: 8px;
+  position: relative;
+  min-width: 36px;
   min-height: 36px;
-  padding: 0 8px;
+  padding: 0 10px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -37,11 +46,13 @@
   text-align: left;
   text-decoration: none;
   white-space: nowrap;
-  &:hover { background: rgb(0 0 0 / .04); }
+  overflow: hidden;
+  &:hover { background: rgb(0 0 0 / .04); color: var(--secondary-text); }
   &.is-active { background: var(--primary-surface); color: var(--secondary-text); font-weight: 500; }
 }
 .nav-item__count {
   min-width: 20px;
+  padding-inline: 4px;
   margin-left: auto;
   border-radius: 10px;
   background: var(--secondary-text);
@@ -55,11 +66,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: auto;
-  padding: 16px 0 0 8px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
 }
-.identity { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sidebar__toggle { margin-top: auto; }
+.sidebar__exit { flex: none; width: 36px; }
+.identity { flex: 1 1 0; min-width: 0; padding-left: 10px; overflow: hidden; }
 .identity div { min-width: 0; }
 .identity strong, .identity small {
   display: block;
@@ -70,6 +83,40 @@
   white-space: nowrap;
 }
 .identity small { color: var(--secondary-text-muted); font-size: 12px; }
+
+// Згорнуте меню: лишаються іконки, а підпис з'являється праворуч під курсором або з клавіатури.
+@mixin label-tip {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  z-index: 3;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-4px, -50%);
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+@mixin label-tip-shown { opacity: 1; transform: translate(0, -50%); }
+
+@media (min-width: 761px) {
+  .sidebar__exit {
+    overflow: visible;
+    .nav-item__label { @include label-tip; }
+    &:is(:hover, :focus-visible) .nav-item__label { @include label-tip-shown; }
+  }
+  .is-collapsed {
+    .identity { padding: 0; opacity: 0; }
+    .nav-item { overflow: visible; }
+    .nav-item__label { @include label-tip; }
+    .nav-item:is(:hover, :focus-visible) .nav-item__label { @include label-tip-shown; }
+    .nav-item__count { position: absolute; top: 0; right: -4px; min-width: 16px; font-size: 12px; line-height: 16px; }
+  }
+}
 
 .workspace { min-width: 0; padding: 24px 32px 32px; }
 .workspace__inner { max-width: 1120px; margin: 0 auto; }
@@ -90,21 +137,56 @@
 @media (max-width: 1100px) and (min-width: 761px) {
   .workspace { padding-inline: 24px; }
 }
+// Телефон: логотип і вихід угорі, розділи внизу під великим пальцем.
 @media (max-width: 760px) {
-  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  :root { --bottom-bar: calc(64px + env(safe-area-inset-bottom)); }
+  // Елемент у фокусі не ховається під верхньою чи нижньою панеллю.
+  html { scroll-padding: 72px 0 calc(16px + var(--bottom-bar)); }
+  .shell, .shell.is-collapsed { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .sidebar {
     flex-direction: row;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
     height: 56px;
     padding: 0 8px 0 16px;
+    view-transition-name: top-bar;
     .brand { padding: 0; }
-    .brand > span:last-child { display: none; }
   }
-  .sidebar__nav { display: flex; margin: 0; }
-  .nav-item { position: relative; min-width: 36px; justify-content: center; }
-  .nav-item > span:not(.nav-item__count) { @media (max-width: 560px) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-  .sidebar__footer { margin: 0 0 0 auto; padding: 0; border: 0; }
-  .identity { display: none; }
-  .workspace { padding: 20px 16px 24px; }
+  .sidebar__toggle, .identity { display: none; }
+  .sidebar__footer { margin: 0; padding: 0; border: 0; }
+  .sidebar__exit {
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    .nav-item__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  .sidebar__nav {
+    position: fixed;
+    inset: auto 0 0;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    background: var(--secondary);
+    box-shadow: 0 -1px 2px rgb(0 0 0 / .04), 0 -4px 12px rgb(0 0 0 / .06);
+    view-transition-name: bottom-bar;
+    .nav-item {
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      min-width: auto;
+      min-height: 56px;
+      overflow: visible;
+      padding: 0 4px;
+      font-size: 12px;
+      line-height: 16px;
+      text-align: center;
+      svg { width: 20px; height: 20px; }
+    }
+    .nav-item__count { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 16px; margin: 0; font-size: 12px; line-height: 16px; }
+  }
+  .workspace { padding: 20px 16px calc(24px + var(--bottom-bar)); }
+  // Поки відкрита клавіатура, панель не займає місце над нею.
+  @media (pointer: coarse) {
+    .shell:has(.workspace :is(input, textarea):focus) .sidebar__nav { display: none; }
+  }
 }

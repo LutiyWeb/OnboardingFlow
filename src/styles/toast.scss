@@ -37,3 +37,7 @@
 @media (max-width: 480px) {
   .toasts { right: 16px; bottom: 16px; left: 16px; width: auto; }
 }
+// На телефоні повідомлення стоять над нижньою панеллю. У боковій панелі її не видно, там відступ звичайний.
+@media (max-width: 760px) {
+  body:has(.shell) > .toasts { bottom: calc(16px + var(--bottom-bar)); }
+}
