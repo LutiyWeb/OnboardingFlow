@@ -35,7 +35,7 @@ const pluralRules = new Intl.PluralRules('uk')
 
 export function plural(count: number, one: string, few: string, many: string) {
   const rule = pluralRules.select(count)
-  return `${count} ${rule === 'one' ? one : rule === 'few' ? few : many}`
+  return `${count}\u00a0${rule === 'one' ? one : rule === 'few' ? few : many}`
 }
 
 export const formatDays = (count: number) => plural(count, 'день', 'дні', 'днів')

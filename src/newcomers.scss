@@ -1,8 +1,3 @@
-.stage-1 { --stage: #aaa1e6; }
-.stage-2 { --stage: #8b7fdc; }
-.stage-3 { --stage: #6d5fd0; }
-.stage-4 { --stage: #4e3fae; }
-
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -12,21 +7,24 @@
   font-size: 12px;
   span { display: inline-flex; align-items: center; gap: 6px; }
 }
-.legend__stage { width: 14px; height: 10px; border-radius: 2px; background: var(--stage); }
-.legend__line { width: 16px; height: 5px; border-radius: 2px; }
-.legend__line--done { background: var(--text); }
-.legend__line--lag { background: var(--warning); }
+.legend__box { width: 14px; height: 10px; border-radius: 2px; }
+.legend__box--completed { background: var(--stage-completed); }
+.legend__box--done { background: var(--stage-done); }
+.legend__box--current { background: var(--stage-current); }
+.legend__box--upcoming { background: var(--stage-upcoming); }
+.legend__box--delay { background: var(--warning); }
 .legend__today { width: 2px; height: 14px; background: var(--text); }
 
 .newcomers { container-type: inline-size; }
 .newcomers__head, .newcomer {
   display: grid;
-  grid-template-columns: minmax(150px, 1.1fr) minmax(105px, .7fr) minmax(130px, .8fr) minmax(260px, 2.6fr) 92px 158px;
+  grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr) minmax(250px, 2.2fr) minmax(105px, .7fr) minmax(170px, 1.1fr);
   column-gap: 20px;
   padding: 10px 20px;
 }
 .newcomers__head { color: var(--text-muted); font-size: 12px; font-weight: 600; }
 .newcomer {
+  position: relative;
   align-items: center;
   padding-block: 18px;
   border-top: 1px solid var(--border);
@@ -44,7 +42,7 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.newcomer__left { font-variant-numeric: tabular-nums; }
+.newcomer small.gap-note { display: flex; align-items: center; gap: 4px; }
 
 .status {
   display: inline-flex;
@@ -61,26 +59,22 @@
 }
 .status--attention { background: #fdf0dc; color: #7d4504; }
 
-.timeline__chart { position: relative; padding-block: 4px; }
-.timeline__stages { display: flex; gap: 2px; }
+.timeline__chart { position: relative; display: flex; padding-block: 4px; }
 .timeline__stage {
-  flex: 1 1 0;
-  height: 12px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--stage) 24%, white);
-  i { display: block; height: 100%; background: var(--stage); }
-}
-.timeline__progress {
   display: flex;
-  height: 5px;
-  margin-top: 3px;
+  height: 14px;
+  + .timeline__stage { border-left: 2px solid var(--surface); }
+}
+.timeline__plan {
+  flex: 1 1 0;
   overflow: hidden;
   border-radius: 2px;
-  background: #e9ebf2;
+  background: var(--stage-upcoming);
+  i { display: block; height: 100%; background: var(--stage-done); }
 }
-.timeline__done { background: var(--text); }
-.timeline__lag { background: var(--warning); }
+.timeline__stage--completed .timeline__plan { background: var(--stage-completed); }
+.timeline__stage--current .timeline__plan { background: var(--stage-current); }
+.timeline__delay { flex: 1 1 0; border-radius: 2px; background: var(--warning); }
 .timeline__today {
   position: absolute;
   top: 0;
@@ -106,17 +100,16 @@
   .newcomers__head { display: none; }
   .newcomer {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas: 'name name status' 'chart chart chart' 'stage left mentor';
+    grid-template-areas: 'name name status' 'chart chart chart' 'stage stage responsible';
     gap: 14px 16px;
     align-items: start;
   }
   .newcomers li:first-child { border-top: 0; }
   .newcomer__name { grid-area: name; }
-  .newcomer__status { grid-area: status; text-align: right; }
+  .newcomer__status { grid-area: status; }
   .timeline { grid-area: chart; }
   .newcomer__stage { grid-area: stage; }
-  .newcomer__left { grid-area: left; }
-  .newcomer__mentor { grid-area: mentor; }
+  .newcomer__responsible { grid-area: responsible; }
   .newcomer__label {
     position: static;
     display: block;
@@ -130,11 +123,10 @@
 
 @container (max-width: 480px) {
   .newcomer {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'name status' 'chart chart' 'stage left' 'mentor mentor';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'name' 'status' 'chart' 'stage' 'responsible';
     gap: 12px;
     padding: 16px 14px;
   }
-  .newcomer__left { text-align: right; }
-  .newcomer__mentor .newcomer__label { display: inline; margin-right: 6px; }
+  .newcomer__responsible .newcomer__label { display: inline; margin-right: 6px; }
 }

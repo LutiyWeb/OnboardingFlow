@@ -1,125 +1,101 @@
-import { addDays, daysBetween, todayDate } from './dates'
+import { addDays } from './dates'
+import type { PositionId } from './plans'
 
+export type Feedback = { clear: string; unclear: string }
+
+export type StageRecord = {
+  /** Відповідає id етапу в плані позиції, порядок той самий. */
+  stageId: string
+  responsible: string
+  completedOn: string | null
+  doneItems: string[]
+  feedback: Feedback
+}
+
+/** Зберігаємо лише факти. Фініш, прогрес, затримку й статус рахує progress.ts. */
 export type Newcomer = {
   id: string
   name: string
-  position: string
-  mentor: string
+  position: PositionId
   startDate: string
-  /** Останній день адаптації включно. */
-  finishDate: string
-  /** Виконано задач адаптації, 0–100. */
-  progress: number
-  overdueTasks: number
-  needsMentorHelp?: boolean
+  stages: StageRecord[]
 }
 
-export type Stage = { name: string; firstDay: number; lastDay: number }
-export type Status = 'needs-help' | 'behind' | 'first-day' | 'on-track' | 'completed'
+const noFeedback: Feedback = { clear: '', unclear: '' }
 
-export const statusLabels: Record<Status, string> = {
-  'needs-help': 'Потрібна допомога',
-  behind: 'Відстає',
-  'first-day': 'Перший день',
-  'on-track': 'За планом',
-  completed: 'Завершено',
+function stage(stageId: string, responsible: string, facts: Partial<StageRecord> = {}): StageRecord {
+  return { stageId, responsible, completedOn: null, doneItems: [], feedback: noFeedback, ...facts }
 }
 
-/** Етапи для стандартних 30 днів. Для іншого терміну межі масштабуються. */
-const standardDays = 30
-const standardStages = [
-  { name: 'Знайомство', lastDay: 3 },
-  { name: 'Навчання', lastDay: 7 },
-  { name: 'Практика', lastDay: 14 },
-  { name: 'Самостійна робота', lastDay: 30 },
-]
-export const stageNames = standardStages.map((stage) => stage.name)
+const companyItems = ['team', 'access', 'handbook', 'security', 'time-off']
 
-/** Відставання від плану у відсоткових пунктах, після якого потрібна увага. */
-const lagLimit = 10
-
-const today = todayDate()
-
-export const newcomers: Newcomer[] = [
-  {
-    id: 'solomiia-hnatiuk', name: 'Соломія Гнатюк', position: 'Бухгалтерка', mentor: 'Ірина Мельник',
-    startDate: today, finishDate: addDays(today, 59), progress: 0, overdueTasks: 0,
-  },
-  {
-    id: 'andrii-lysenko', name: 'Андрій Лисенко', position: 'Frontend-розробник', mentor: 'Тарас Бондар',
-    startDate: addDays(today, -12), finishDate: addDays(today, 17), progress: 40, overdueTasks: 0,
-  },
-  {
-    id: 'denys-kravets', name: 'Денис Кравець', position: 'Продуктовий дизайнер', mentor: 'Олена Шевчук',
-    startDate: addDays(today, -18), finishDate: addDays(today, 11), progress: 45, overdueTasks: 3,
-  },
-  {
-    id: 'yuliia-romaniuk', name: 'Юлія Романюк', position: 'Спеціалістка підтримки', mentor: 'Марко Ткач',
-    startDate: addDays(today, -24), finishDate: addDays(today, -4), progress: 100, overdueTasks: 0,
-  },
-  {
-    id: 'mariia-kovalenko', name: 'Марія Коваленко', position: 'Менеджерка з продажу', mentor: 'Олег Савчук',
-    startDate: addDays(today, -18), finishDate: addDays(today, 26), progress: 22, overdueTasks: 1, needsMentorHelp: true,
-  },
-]
-
-export function totalDays(person: Newcomer) {
-  return daysBetween(person.startDate, person.finishDate) + 1
-}
-
-/** День адаптації: 1 у дату старту, не більше за тривалість. */
-export function currentDay(person: Newcomer, date: string) {
-  return Math.min(Math.max(daysBetween(person.startDate, date) + 1, 1), totalDays(person))
-}
-
-/** Скільки повних днів минуло до сьогоднішнього ранку. */
-export function elapsedDays(person: Newcomer, date: string) {
-  return Math.min(Math.max(daysBetween(person.startDate, date), 0), totalDays(person))
-}
-
-export function plannedProgress(person: Newcomer, date: string) {
-  return Math.round((elapsedDays(person, date) / totalDays(person)) * 100)
-}
-
-/** Від'ємне значення означає, що термін уже минув. */
-export function daysLeft(person: Newcomer, date: string) {
-  return daysBetween(date, person.finishDate)
-}
-
-export function stagesFor(person: Newcomer): Stage[] {
-  const total = totalDays(person)
-  let previous = 0
-  return standardStages.map(({ name, lastDay }) => {
-    const firstDay = previous + 1
-    previous = Math.max(firstDay, Math.round((lastDay * total) / standardDays))
-    return { name, firstDay, lastDay: previous }
-  })
-}
-
-export function currentStage(person: Newcomer, date: string) {
-  const day = currentDay(person, date)
-  const stages = stagesFor(person)
-  return stages.find((stage) => day <= stage.lastDay) ?? stages[stages.length - 1]
-}
-
-export function statusOf(person: Newcomer, date: string): Status {
-  if (person.progress >= 100) return 'completed'
-  if (person.needsMentorHelp) return 'needs-help'
-  const lag = plannedProgress(person, date) - person.progress
-  if (person.overdueTasks > 0 || lag >= lagLimit || daysLeft(person, date) < 0) return 'behind'
-  return daysBetween(person.startDate, date) <= 0 ? 'first-day' : 'on-track'
-}
-
-export function needsAttention(status: Status) {
-  return status === 'needs-help' || status === 'behind'
-}
-
-const statusOrder: Status[] = ['needs-help', 'behind', 'first-day', 'on-track', 'completed']
-
-/** Спершу ті, кому потрібна увага, далі за найближчим фінішем. */
-export function sortByUrgency(people: Newcomer[], date: string) {
-  return [...people].sort((a, b) => (
-    statusOrder.indexOf(statusOf(a, date)) - statusOrder.indexOf(statusOf(b, date)) ||
-    a.finishDate.localeCompare(b.finishDate)
-  ))
+/** Демо-дані. Дати відлічуються від сьогодні, тому приклади не застарівають. */
+export function createDemoNewcomers(today: string): Newcomer[] {
+  const day = (offset: number) => addDays(today, offset)
+  return [
+    {
+      id: 'solomiia-hnatiuk', name: 'Соломія Гнатюк', position: 'qa', startDate: today,
+      stages: [
+        stage('company', 'Ірина Мельник'),
+        stage('product', 'Назар Поліщук'),
+        stage('manual', 'Назар Поліщук'),
+        stage('release', 'Оксана Дяченко'),
+      ],
+    },
+    {
+      id: 'andrii-lysenko', name: 'Андрій Лисенко', position: 'frontend', startDate: day(-13),
+      stages: [
+        stage('company', 'Ірина Мельник', {
+          completedOn: day(-9), doneItems: companyItems,
+          feedback: { clear: 'Структура команд і до кого з чим звертатися.', unclear: '' },
+        }),
+        stage('setup', 'Тарас Бондар', {
+          completedOn: day(-3), doneItems: ['local-run', 'code-tour', 'code-style', 'git-flow'],
+        }),
+        stage('first-tasks', 'Тарас Бондар', { doneItems: ['small-fix'] }),
+        stage('feature', 'Вікторія Гончар'),
+      ],
+    },
+    {
+      id: 'denys-kravets', name: 'Денис Кравець', position: 'designer', startDate: day(-22),
+      stages: [
+        stage('company', 'Ірина Мельник', { completedOn: day(-18), doneItems: companyItems }),
+        stage('users', 'Олена Шевчук', {
+          completedOn: day(-11), doneItems: ['interviews', 'ui-audit', 'design-system', 'personas'],
+          feedback: {
+            clear: 'Хто наші користувачі та з чого складається дизайн-система.',
+            unclear: 'Коли можна створювати новий компонент, а коли треба брати наявний.',
+          },
+        }),
+        stage('mockups', 'Олена Шевчук', { doneItems: ['screen', 'handoff-guide'] }),
+        stage('own-flow', 'Марко Ткач'),
+      ],
+    },
+    {
+      id: 'mariia-kovalenko', name: 'Марія Коваленко', position: 'sales', startDate: day(-8),
+      stages: [
+        stage('company', 'Ірина Мельник', { doneItems: ['team', 'handbook'] }),
+        stage('product', 'Олег Савчук'),
+        stage('paired-calls', 'Олег Савчук'),
+        stage('own-clients', 'Наталія Руденко'),
+      ],
+    },
+    {
+      id: 'yuliia-romaniuk', name: 'Юлія Романюк', position: 'support', startDate: day(-24),
+      stages: [
+        stage('company', 'Ірина Мельник', { completedOn: day(-20), doneItems: companyItems }),
+        stage('tools', 'Марко Ткач', {
+          completedOn: day(-14), doneItems: ['ticket-tour', 'top-questions', 'tone'],
+          feedback: { clear: 'Як працює система звернень.', unclear: '' },
+        }),
+        stage('answers', 'Марко Ткач', {
+          completedOn: day(-9), doneItems: ['drafts', 'escalation', 'escalation-guide'],
+        }),
+        stage('shift', 'Лілія Кравчук', {
+          completedOn: day(-4), doneItems: ['own-shift', 'shift-review', 'shift-handover'],
+          feedback: { clear: 'Можу вести зміну самостійно й знаю, коли кликати на допомогу.', unclear: '' },
+        }),
+      ],
+    },
+  ]
 }

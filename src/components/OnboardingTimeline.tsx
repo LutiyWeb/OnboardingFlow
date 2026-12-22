@@ -1,50 +1,53 @@
-import { formatDate, formatDays, formatLongDate } from '../data/dates'
-import {
-  currentDay, currentStage, elapsedDays, needsAttention, plannedProgress, stagesFor, statusOf, totalDays,
-} from '../data/newcomers'
-import type { Newcomer } from '../data/newcomers'
+import { formatDate, formatLongDate } from '../data/dates'
+import { delayText, itemsShare } from '../data/progress'
+import type { NewcomerView } from '../data/progress'
 
-export default function OnboardingTimeline({ person, today }: { person: Newcomer; today: string }) {
-  const status = statusOf(person, today)
-  const completed = status === 'completed'
-  const total = totalDays(person)
-  const elapsed = elapsedDays(person, today)
-  const planned = plannedProgress(person, today)
-  const lag = needsAttention(status) ? Math.max(planned - person.progress, 0) : 0
-  const dates = `Старт ${formatLongDate(person.startDate)}, фініш ${formatLongDate(person.finishDate)}.`
-  const description = completed
-    ? `${dates} Адаптацію завершено, виконано 100%.`
-    : `${dates} День ${currentDay(person, today)} з ${total}, етап «${currentStage(person, today).name}». ` +
-      `Виконано ${person.progress}%, за планом ${planned}%.`
+export default function OnboardingTimeline({ startDate, view }: { startDate: string; view: NewcomerView }) {
+  const { stages, current, delay, totalDays, progress, finishDate } = view
+  // Затримка додає до шкали дні, яких не було в плані, тому позначка «сьогодні» стоїть у її кінці.
+  const scale = totalDays + delay
+  const passed = stages.reduce((sum, stage) => sum + (stage.state === 'completed' ? stage.days : 0), 0) +
+    (current?.actualDays ?? 0)
+
+  const description = [
+    `Старт ${formatLongDate(startDate)}, ${current ? 'орієнтовний фініш' : 'фініш'} ${formatLongDate(finishDate)}.`,
+    current ? `Поточний етап «${current.title}», ${stages.indexOf(current) + 1} з ${stages.length}.` : 'Усі етапи завершено.',
+    `Виконано ${progress}%.`,
+    delay > 0 ? `${delayText(view)}.` : '',
+  ].filter(Boolean).join(' ')
 
   return (
     <div className="timeline">
       <div className="timeline__chart" role="img" aria-label={description}>
-        <div className="timeline__stages">
-          {stagesFor(person).map((stage, index) => {
-            const length = stage.lastDay - stage.firstDay + 1
-            const passed = Math.min(Math.max((elapsed - stage.firstDay + 1) / length, 0), 1)
-            return (
-              <span className={`timeline__stage stage-${index + 1}`} style={{ flexGrow: length }} key={stage.name}
-                title={`${stage.name}: ${formatDays(length)}, з ${stage.firstDay} по ${stage.lastDay}`}>
-                <i style={{ width: `${passed * 100}%` }} />
-              </span>
-            )
-          })}
-        </div>
-        <div className="timeline__progress">
-          <i className="timeline__done" style={{ width: `${person.progress}%` }} />
-          {lag > 0 && <i className="timeline__lag" style={{ width: `${lag}%` }} />}
-        </div>
-        {!completed && <i className="timeline__today" style={{ left: `${(elapsed / total) * 100}%` }} />}
+        {stages.map((stage) => (
+          <span className={`timeline__stage timeline__stage--${stage.state}`} key={stage.id}
+            style={{ width: `${((stage.days + stage.delay) / scale) * 100}%` }}>
+            <span className="timeline__plan" style={{ flexGrow: stage.days }}>
+              {stage.state === 'current' && <i style={{ width: `${itemsShare(stage) * 100}%` }} />}
+            </span>
+            {stage.delay > 0 && <span className="timeline__delay" style={{ flexGrow: stage.delay }} />}
+          </span>
+        ))}
+        {current && <i className="timeline__today" style={{ left: `${(passed / scale) * 100}%` }} />}
       </div>
       <div className="timeline__caption" aria-hidden="true">
-        <span>{formatDate(person.startDate)}</span>
-        <span className="timeline__numbers">
-          Виконано <strong>{person.progress}%</strong>{!completed && <>, за планом {planned}%</>}
-        </span>
-        <span>{formatDate(person.finishDate)}</span>
+        <span>{formatDate(startDate)}</span>
+        <span>Виконано <strong>{progress}%</strong></span>
+        <span>{current && 'орієнтовно '}{formatDate(finishDate)}</span>
       </div>
+    </div>
+  )
+}
+
+export function TimelineLegend() {
+  return (
+    <div className="legend" aria-hidden="true">
+      <span><i className="legend__box legend__box--completed" />Завершений етап</span>
+      <span><i className="legend__box legend__box--done" />Виконані пункти</span>
+      <span><i className="legend__box legend__box--current" />Поточний етап</span>
+      <span><i className="legend__box legend__box--upcoming" />Попереду</span>
+      <span><i className="legend__box legend__box--delay" />Затримка</span>
+      <span><i className="legend__today" />Сьогодні</span>
     </div>
   )
 }

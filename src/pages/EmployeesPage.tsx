@@ -1,14 +1,17 @@
 import NewcomerRow from '../components/NewcomerRow'
+import { TimelineLegend } from '../components/OnboardingTimeline'
 import PageHeader from '../components/PageHeader'
-import TimelineLegend from '../components/TimelineLegend'
 import { plural, todayDate } from '../data/dates'
-import { needsAttention, newcomers, sortByUrgency, statusOf } from '../data/newcomers'
+import { createDemoNewcomers } from '../data/newcomers'
+import { compareByUrgency, viewOf } from '../data/progress'
 
 export default function EmployeesPage() {
   const today = todayDate()
-  const attention = newcomers.filter((person) => needsAttention(statusOf(person, today))).length
-  const summary = `${plural(newcomers.length, 'новачок', 'новачки', 'новачків')}, ` +
-    (attention ? `${plural(attention, 'потребує', 'потребують', 'потребують')} уваги` : 'усі йдуть за планом')
+  const rows = createDemoNewcomers(today).map((person) => ({ person, view: viewOf(person, today) }))
+    .sort((a, b) => compareByUrgency(a.view, b.view))
+  const delayed = rows.filter(({ view }) => view.status === 'delayed').length
+  const summary = `${plural(rows.length, 'новачок', 'новачки', 'новачків')}, ` +
+    (delayed ? `${plural(delayed, 'затримується', 'затримуються', 'затримуються')} на своєму етапі` : 'затримок немає')
 
   return (
     <>
@@ -16,10 +19,12 @@ export default function EmployeesPage() {
       <TimelineLegend />
       <section className="surface newcomers" aria-label="Новачки на адаптації">
         <div className="newcomers__head" aria-hidden="true">
-          <span>Новачок</span><span>Наставник</span><span>Етап</span><span>Адаптація</span><span>Залишилось</span><span>Статус</span>
+          <span>Новачок</span><span>Поточний етап</span><span>Адаптація</span><span>Відповідальний</span><span>Статус</span>
         </div>
         <ul>
-          {sortByUrgency(newcomers, today).map((person) => <NewcomerRow person={person} today={today} key={person.id} />)}
+          {rows.map(({ person, view }) => (
+            <NewcomerRow person={person} view={view} key={person.id} />
+          ))}
         </ul>
       </section>
     </>
