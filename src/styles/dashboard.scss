@@ -12,7 +12,7 @@
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 12px;
-  a { color: var(--accent); text-underline-offset: 4px; }
+  a { color: var(--accent); text-underline-offset: 4px; &:hover { color: var(--accent-hover); } }
 }
 .dashboard__tiles {
   display: grid;
@@ -45,6 +45,8 @@
   font-weight: 500;
   line-height: 20px;
   text-align: left;
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
   // Кнопка з іменем накриває весь рядок, тому клікати можна будь-де.
   &::after { content: ''; position: absolute; inset: 0 -12px; border-radius: 8px; }
   &:focus-visible { outline: none; }
@@ -60,7 +62,7 @@
   padding-block: 20px;
   + .stuck__row { border-top: 1px solid var(--line); }
   &:last-child { padding-bottom: 0; }
-  &:hover .row-button { text-decoration: underline; text-underline-offset: 4px; }
+  &:hover .row-button { text-decoration-color: currentcolor; }
 }
 .stuck__open { margin-top: 12px; }
 .stuck__stage ul {
@@ -128,7 +130,7 @@
   grid-template-columns: var(--name) minmax(0, 1fr);
   align-items: center;
   min-height: 40px;
-  &:hover .row-button { text-decoration: underline; text-underline-offset: 4px; }
+  &:hover .row-button { text-decoration-color: currentcolor; }
 }
 .finishes__name {
   display: flex;

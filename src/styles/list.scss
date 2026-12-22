@@ -18,6 +18,7 @@
   padding-inline: 16px;
   border-top: 1px solid var(--line);
   &:hover { background: var(--hover); }
+  &:active { background: var(--secondary-track); }
   &.is-open { background: var(--secondary-light); }
   > * { min-width: 0; }
 }

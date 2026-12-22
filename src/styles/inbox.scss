@@ -43,7 +43,9 @@
   background: none;
   font-weight: 500;
   text-align: left;
-  &:hover { text-decoration: underline; text-underline-offset: 4px; }
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  &:hover { text-decoration-color: currentcolor; }
 }
 .tile__reason { color: var(--text-secondary); font-size: 13px; }
 .tile__resolution {
@@ -65,6 +67,7 @@
     background: none;
     color: var(--text);
     cursor: pointer;
+    &:hover { background: var(--hover); }
   }
   &.is-late input { font-weight: 500; }
 }

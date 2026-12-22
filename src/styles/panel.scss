@@ -19,7 +19,15 @@
   border: 0;
   background: var(--primary-surface);
   color: var(--text);
-  &::backdrop { background: rgb(0 0 0 / .32); }
+  // Рухаємо right, а не transform: інакше повідомлення всередині панелі поїхали б разом із нею.
+  transition: right var(--duration-base) var(--ease-out);
+  &::backdrop { background: rgb(0 0 0 / .32); transition: opacity var(--duration-base) var(--ease-out); }
+  &.is-closing { right: calc(-1 * min(560px, 100%)); }
+  &.is-closing::backdrop { opacity: 0; }
+}
+@starting-style {
+  .panel[open] { right: calc(-1 * min(560px, 100%)); }
+  .panel[open]::backdrop { opacity: 0; }
 }
 .panel__header {
   position: sticky;
@@ -62,7 +70,7 @@
 .stages { display: grid; gap: 8px; }
 .stage {
   border-radius: 8px;
-  transition: background-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+  transition-duration: var(--duration-base);
   h4 { font: inherit; }
 }
 .stage__header {
@@ -77,7 +85,6 @@
   scroll-margin-block: 96px 16px;
   background: transparent;
   text-align: left;
-  transition: background-color var(--duration-fast) var(--ease-out);
   > svg { color: var(--text-secondary); transition: transform var(--duration-base) var(--ease-out); }
   &[aria-expanded='true'] > svg { transform: rotate(90deg); }
   &:hover { background: var(--hover); }
@@ -113,7 +120,34 @@
   border: 0;
   legend { margin-bottom: 4px; color: var(--text-secondary); font-size: 13px; }
   label { display: flex; align-items: flex-start; gap: 8px; padding-block: 4px; cursor: pointer; }
-  input { width: 16px; height: 16px; margin-top: 2px; flex: none; accent-color: var(--progress); cursor: inherit; }
+  input {
+    display: grid;
+    place-content: center;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex: none;
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--primary-surface);
+    cursor: inherit;
+    &::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background: #fff;
+      clip-path: polygon(14% 44%, 0 58%, 40% 96%, 100% 22%, 86% 8%, 40% 68%);
+      opacity: 0;
+      transform: scale(.5);
+      transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+    }
+    &:checked { border-color: var(--progress); background: var(--progress); }
+    &:checked::before { opacity: 1; transform: none; }
+    &:disabled { opacity: .5; }
+    @media (forced-colors: active) { appearance: auto; }
+  }
+  label:hover input:enabled { border-color: var(--progress); }
   &:disabled label { color: var(--text-secondary); cursor: default; }
 }
 .feedback {

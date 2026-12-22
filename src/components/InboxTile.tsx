@@ -56,7 +56,7 @@ export default function InboxTile({ card, decision, focused = false, onOpen }: {
               </label>
               <div className="actions">
                 <button type="submit" className="button button--primary">Зберегти</button>
-                <button type="button" className="button" onClick={() => setResolving(false)}>Скасувати</button>
+                <button type="button" className="button button--outline" onClick={() => setResolving(false)}>Скасувати</button>
               </div>
             </form>
           ) : <button type="button" className="button button--primary" onClick={() => setResolving(true)}>Вирішити</button>}

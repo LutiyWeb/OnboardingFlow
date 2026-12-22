@@ -53,14 +53,18 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
       .then(() => header.scrollIntoView({ block: 'nearest' }))
   }, [currentId])
 
-  // Подія close приходить із запізненням, тому список оновлюємо одразу.
-  function close() {
-    dialog.current?.close()
-    onClose()
-  }
+  // Панель спершу виїжджає, а потім закривається й повертає фокус на рядок.
+  const [closing, setClosing] = useState(false)
+  const close = () => setClosing(true)
+  useEffect(() => {
+    const panel = dialog.current
+    if (!closing || !panel) return
+    void Promise.allSettled(panel.getAnimations().map((animation) => animation.finished)).then(() => panel.close())
+  }, [closing])
 
   return (
-    <dialog className="panel" ref={dialog} aria-labelledby="panel-title" onClose={onClose}
+    <dialog className={'panel' + (closing ? ' is-closing' : '')} ref={dialog} aria-labelledby="panel-title" onClose={onClose}
+      onCancel={(event) => { event.preventDefault(); close() }}
       onClick={(event) => { if (event.target === dialog.current) close() }}>
       <div className="panel__inner">
         <header className="panel__header">
