@@ -24,6 +24,7 @@
 }
 .list__name {
   > div { display: flex; align-items: center; gap: 8px; }
+  .row-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   p { overflow: hidden; color: var(--text-secondary); font-size: 13px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
 }
 .list__stage {

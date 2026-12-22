@@ -95,6 +95,8 @@
   padding: 24px;
   border-radius: 8px;
   background: var(--secondary-light);
+  // Числа стоять на одній лінії, навіть коли підпис переноситься.
+  > div { display: flex; flex-direction: column; justify-content: space-between; }
   dt { color: var(--text-secondary); font-size: 13px; line-height: 20px; }
   dd { font-size: 28px; line-height: 36px; font-variant-numeric: tabular-nums; }
 }
@@ -167,6 +169,14 @@
   .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 }
 
+// На планшеті шкалі тісно поруч з іменами: підписи тижнів налізають один на одного.
+@media (max-width: 900px) {
+  .finishes { --name: 0px; --label: 144px; }
+  .finishes__axis { display: none; }
+  .finishes ul { padding-top: 0; }
+  .finishes__row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 8px; }
+}
+
 @media (max-width: 600px) {
   .dashboard { gap: 16px; }
   .dashboard__top { gap: 16px; }
@@ -176,8 +186,4 @@
     gap: 12px 16px;
   }
   .stuck__stage { grid-row: 2; grid-column: 1 / -1; }
-  .finishes { --name: 0px; --label: 144px; }
-  .finishes__axis { display: none; }
-  .finishes ul { padding-top: 0; }
-  .finishes__row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 8px; }
 }

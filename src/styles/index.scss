@@ -201,3 +201,14 @@ h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
 .gap-icon--weak { gap: 4px; align-items: center; color: var(--alarm); font-size: 13px; white-space: nowrap; }
 .delay { color: var(--alarm); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .delay-text { color: var(--alarm); }
+
+// Під палець: більша зона натискання без зміни вигляду. Поля 16px, інакше iPhone наближає сторінку під час введення.
+@media (pointer: coarse) {
+  .text-link, .tile__name {
+    position: relative;
+    &::after { content: ''; position: absolute; inset: -8px; }
+  }
+  .stage__items label { padding-block: 8px; }
+  .tile__due .date-button button { min-height: 36px; }
+  .field input, .field textarea, .field select, .date-button--field button { font-size: 16px; }
+}
