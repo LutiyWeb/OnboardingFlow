@@ -6,6 +6,7 @@ import Icon from './Icon'
 import type { IconName } from './Icon'
 
 const pages: { id: Page; title: string; icon: IconName }[] = [
+  { id: 'overview', title: 'Огляд', icon: 'overview' },
   { id: 'inbox', title: 'Чекають рішення', icon: 'inbox' },
   { id: 'employees', title: 'Співробітники', icon: 'people' },
 ]

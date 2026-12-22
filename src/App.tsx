@@ -2,6 +2,7 @@ import { useState } from 'react'
 import AppShell from './components/AppShell'
 import InboxNotice from './components/InboxNotice'
 import AppDataProvider from './data/AppDataProvider'
+import DashboardPage from './pages/DashboardPage'
 import EmployeesPage from './pages/EmployeesPage'
 import InboxPage from './pages/InboxPage'
 import LoginPage from './pages/LoginPage'
@@ -24,6 +25,7 @@ export default function App() {
     <AppDataProvider>
       <InboxNotice justEntered={justEntered} />
       <AppShell page={page} onExit={exit}>
+        {page === 'overview' && <DashboardPage />}
         {page === 'inbox' && <InboxPage cardId={cardId} />}
         {page === 'employees' && <EmployeesPage />}
       </AppShell>

@@ -1,0 +1,182 @@
+// Тривога лише для затримки, решта кольорів спільні.
+.dashboard {
+  display: grid;
+  gap: 24px;
+
+  .workspace-header { margin: 0; }
+  strong { font-weight: 500; }
+  .notice { margin: 0; }
+}
+.dashboard__heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  a { color: var(--accent); text-underline-offset: 4px; }
+}
+.dashboard__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  .tile > .button { margin-top: auto; }
+  .tile__reason { margin-bottom: 12px; }
+}
+
+.dashboard__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 24px;
+}
+.dashboard__card {
+  min-width: 0;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: var(--tile-shadow);
+  background: var(--primary-surface);
+  p { color: var(--text-secondary); font-size: 13px; }
+}
+.dashboard__empty { margin-top: 12px; color: var(--text-secondary); font-size: 13px; }
+
+.row-button {
+  display: block;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  // Кнопка з іменем накриває весь рядок, тому клікати можна будь-де.
+  &::after { content: ''; position: absolute; inset: 0 -12px; border-radius: 8px; }
+  &:focus-visible { outline: none; }
+  &:focus-visible::after { outline: 2px solid var(--secondary); outline-offset: -2px; }
+}
+
+.stuck { margin-top: 8px; }
+.stuck__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 24px;
+  padding-block: 20px;
+  + .stuck__row { border-top: 1px solid var(--line); }
+  &:last-child { padding-bottom: 0; }
+  &:hover .row-button { text-decoration: underline; text-underline-offset: 4px; }
+}
+.stuck__open { margin-top: 12px; }
+.stuck__stage ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 20px;
+  li { display: flex; gap: 8px; }
+  li::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    margin-top: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--text-secondary);
+  }
+}
+.stuck__delay {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stuck__delay strong { color: var(--alarm); font-size: 20px; line-height: 28px; }
+
+.figures {
+  display: grid;
+  align-content: space-between;
+  gap: 24px;
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--secondary-light);
+  dt { color: var(--text-secondary); font-size: 13px; line-height: 20px; }
+  dd { font-size: 28px; line-height: 36px; font-variant-numeric: tabular-nums; }
+}
+
+.finishes {
+  --name: 224px;
+  --label: 160px;
+  --scale: calc(100% - var(--label));
+  position: relative;
+  margin-top: 16px;
+}
+.finishes__axis {
+  position: absolute;
+  inset: 0 0 0 var(--name);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--at) * var(--scale));
+    padding-left: 8px;
+    border-left: 1px solid var(--line);
+  }
+}
+.finishes ul { position: relative; padding-top: 24px; }
+.finishes__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr);
+  align-items: center;
+  min-height: 40px;
+  &:hover .row-button { text-decoration: underline; text-underline-offset: 4px; }
+}
+.finishes__name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  span { color: var(--alarm); font-size: 13px; line-height: 20px; }
+}
+.finishes__track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  i {
+    width: calc(var(--at) * var(--scale));
+    min-width: 4px;
+    height: 8px;
+    flex: none;
+    border-radius: 0 4px 4px 0;
+    background: var(--secondary);
+  }
+  span { background: var(--primary-surface); }
+  strong { color: var(--text); font-size: 13px; }
+}
+.finishes__row.is-stuck i { background: var(--alarm); }
+
+@media (max-width: 1100px) {
+  .dashboard__tiles { grid-template-columns: minmax(0, 1fr); }
+  // Підписи тижнів через один, щоб не налізали.
+  .finishes__axis span:nth-child(even) { color: transparent; }
+  .dashboard__top { grid-template-columns: minmax(0, 1fr); }
+  .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+
+@media (max-width: 600px) {
+  .dashboard { gap: 16px; }
+  .dashboard__top { gap: 16px; }
+  .dashboard__card, .figures { padding: 16px; }
+  .stuck__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 16px;
+  }
+  .stuck__stage { grid-row: 2; grid-column: 1 / -1; }
+  .finishes { --name: 0px; --label: 144px; }
+  .finishes__axis { display: none; }
+  .finishes ul { padding-top: 0; }
+  .finishes__row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 8px; }
+}
