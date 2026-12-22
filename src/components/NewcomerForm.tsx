@@ -138,7 +138,7 @@ export default function NewcomerForm({ today, onAdd, onClose }: {
 
           <div className="actions">
             <button type="submit" className="button button--primary">Додати</button>
-            <button type="button" className="button button--outline" onClick={close}>Скасувати</button>
+            <button type="button" className="button button--soft" onClick={close}>Скасувати</button>
           </div>
         </form>
       </div>

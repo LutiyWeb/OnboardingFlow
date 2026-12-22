@@ -42,7 +42,6 @@
 }
 .tile.is-lifted { height: 100%; box-shadow: var(--shadow-raised); }
 html:has(.tile.is-lifted) * { cursor: grabbing; }
-.button--soft { background: var(--secondary-light); &:hover { background: var(--secondary-track); } }
 .tile__meta {
   display: flex;
   justify-content: space-between;
@@ -51,6 +50,7 @@ html:has(.tile.is-lifted) * { cursor: grabbing; }
   color: var(--text-secondary);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  span:last-child { white-space: nowrap; }
 }
 .tile__name {
   border: 0;
@@ -71,6 +71,7 @@ html:has(.tile.is-lifted) * { cursor: grabbing; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 0 8px;
   color: var(--text-secondary);
   font-size: 13px;
   &.is-late .date-button button { color: var(--alarm); font-weight: 500; }
@@ -80,6 +81,8 @@ html:has(.tile.is-lifted) * { cursor: grabbing; }
   gap: 12px;
   width: 100%;
   margin-top: 12px;
+  p { color: var(--text-secondary); font-size: 13px; }
+  // Порівну в рядок, а якщо підписи не вміщаються за шириною картки, одна під одною.
   .button { flex: 1 1 0; }
 }
 

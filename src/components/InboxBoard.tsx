@@ -18,13 +18,22 @@ class CardSensor extends PointerSensor {
   }]
 }
 
-// Коротка колонка приймає картку на всю висоту дошки, а не лише там, де закінчується її тло.
-const columnUnderPointer: CollisionDetection = ({ pointerCoordinates: point, droppableRects, droppableContainers }) => {
-  const bottom = Math.max(...[...droppableRects.values()].map((rect) => rect.bottom))
-  return droppableContainers.filter(({ id }) => {
-    const rect = droppableRects.get(id)
-    return point && rect && point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= bottom
-  }).map(({ id }) => ({ id }))
+/**
+ * Колонку вказує курсор. Якщо він у проміжку між колонками або вже над «Вирішено», а сама картка
+ * ще здебільшого лівіше, вирішує середина картки: інакше взята за край картка потрапляла б не туди.
+ * Коротка колонка приймає картку на всю висоту дошки.
+ */
+const targetColumn: CollisionDetection = ({ pointerCoordinates: point, collisionRect, droppableRects }) => {
+  const rects = [...droppableRects].map(([id, rect]) => ({ id, rect }))
+  const inside = point && rects.length > 0 &&
+    point.x >= Math.min(...rects.map(({ rect }) => rect.left)) && point.x <= Math.max(...rects.map(({ rect }) => rect.right)) &&
+    point.y >= Math.min(...rects.map(({ rect }) => rect.top)) && point.y <= Math.max(...rects.map(({ rect }) => rect.bottom))
+  if (!inside) return []
+  const columnAt = (x: number) => rects.find(({ rect }) => x >= rect.left && x <= rect.right)
+  const middle = collisionRect.left + collisionRect.width / 2
+  const pointed = columnAt(point.x)
+  const column = pointed && !(pointed.id === 'done' && middle < pointed.rect.left) ? pointed : columnAt(middle)
+  return column ? [{ id: column.id }] : []
 }
 
 const dropAnimation: DropAnimation = {
@@ -77,7 +86,7 @@ export default function InboxBoard({ cardId, onOpen }: { cardId: string | null; 
   }
 
   return (
-    <DndContext sensors={sensors} collisionDetection={columnUnderPointer} accessibility={accessibility}
+    <DndContext sensors={sensors} collisionDetection={targetColumn} accessibility={accessibility}
       onDragStart={({ active }) => setDraggedId(String(active.id))} onDragEnd={drop} onDragCancel={() => setDraggedId(null)}>
       <div className="board">
         {columns.map(({ id, title, empty, items }) => (

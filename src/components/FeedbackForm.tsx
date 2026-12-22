@@ -57,7 +57,7 @@ export default function FeedbackForm({ initial, initialTest, testTotal, submitLa
       </label>
       <div className="actions">
         <button type="submit" className="button button--primary">{submitLabel}</button>
-        <button type="button" className="button button--outline" onClick={onCancel}>Скасувати</button>
+        <button type="button" className="button button--soft" onClick={onCancel}>Скасувати</button>
       </div>
     </form>
   )

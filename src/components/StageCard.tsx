@@ -135,10 +135,10 @@ export default function StageCard({ stage, number, open, canComplete, canUndo, o
             <div className="actions">
               {state === 'current'
                 ? <button type="button" className="button button--primary" onClick={() => setEditing(true)}>Завершити етап…</button>
-                : <button type="button" className="button button--outline" onClick={() => setEditing(true)}>
+                : <button type="button" className="button button--soft" onClick={() => setEditing(true)}>
                     {clear || unclear ? 'Змінити фідбек' : 'Додати фідбек'}
                   </button>}
-              {canUndo && <button type="button" className="button button--outline" onClick={onUndo}>Повернути в роботу</button>}
+              {canUndo && <button type="button" className="button button--soft" onClick={onUndo}>Повернути в роботу</button>}
             </div>
           )}
         </div></div>

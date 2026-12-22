@@ -32,6 +32,7 @@ export default function InboxTile({ card, decision, focused = false, resolving =
   const { take, resolve } = useInbox()
   const today = todayDate()
   const dueId = useId()
+  const hintId = useId()
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -66,11 +67,12 @@ export default function InboxTile({ card, decision, focused = false, resolving =
           {resolving ? (
             <form className="tile__form" onSubmit={submit}>
               <label className="field">Що вирішили
-                <input name="resolution" required maxLength={160} autoFocus autoComplete="off" />
+                <input name="resolution" required maxLength={160} autoFocus autoComplete="off" aria-describedby={hintId} />
               </label>
+              <p id={hintId}>Напишіть рішення, і картка перейде у «Вирішено»</p>
               <div className="actions">
                 <button type="submit" className="button button--primary">Зберегти</button>
-                <button type="button" className="button button--outline" onClick={() => onResolvingChange?.(false)}>Скасувати</button>
+                <button type="button" className="button button--soft" onClick={() => onResolvingChange?.(false)}>Скасувати</button>
               </div>
             </form>
           ) : <button type="button" className="button button--primary" onClick={() => onResolvingChange?.(true)}>Вирішити</button>}
