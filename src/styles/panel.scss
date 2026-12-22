@@ -60,7 +60,6 @@
 }
 .stages { display: grid; gap: 8px; }
 .stage {
-  border: 1px solid var(--line);
   border-radius: 8px;
   summary {
     display: flex;
@@ -82,16 +81,13 @@
 .stage__title { flex: 1; min-width: 0; color: var(--text-secondary); }
 .stage__state { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
 
-// Пройдений — галочка на тлі, поточний — акцентна рамка, майбутній — порожнє коло й пунктир.
-.stage--completed { border-color: transparent; background: var(--primary-bg); }
-.stage--upcoming {
-  border-style: dashed;
-  border-color: var(--line-strong);
-  .stage__marker { border: 1px solid var(--text-secondary); border-radius: 50%; }
-}
+// Пройдений — галочка на заливці, поточний — піднята картка з тінню, майбутній — порожнє коло без тла.
+.stage--completed { background: var(--primary-bg); }
+.stage--upcoming .stage__marker { border: 1px solid var(--text-secondary); border-radius: 50%; }
 .stage--current {
   --stage-color: var(--accent);
-  border-color: var(--stage-color);
+  background: var(--primary-surface);
+  box-shadow: var(--shadow-raised);
   &.is-delayed { --stage-color: var(--alarm); }
   .stage__marker { border: 5px solid var(--stage-color); border-radius: 50%; }
   .stage__title { color: var(--text); font-weight: 500; }
