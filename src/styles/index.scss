@@ -10,25 +10,30 @@
   color-scheme: light;
 
   /* 60% — основний: робоча область. */
-  --primary-bg: #fafafa;
+  --primary-bg: #fcfcfa;
   --primary-surface: #fff;
-  --text: #1c1c1e;
-  --text-secondary: #5c5f62;
-  --line: rgb(0 0 0 / .08);
-  --line-strong: rgb(0 0 0 / .16);
+  --text: #1f1f1f;
+  --text-secondary: rgb(0 0 0 / .62);
+  --line: rgb(0 0 0 / .11);
+  --line-strong: rgb(0 0 0 / .47);
 
   /* 30% — додатковий: меню, шапки, заголовки груп, майбутні етапи, вибраний рядок. */
-  --secondary: #17352e;
-  --secondary-text: #e4ece8;
-  --secondary-text-muted: #a9bdb5;
-  --secondary-light: #e4ece8;
-  --secondary-track: #cddbd4;
-  --hover: #f3f7f5;
+  --secondary: #f8f5ee;
+  --secondary-text: #1f1f1f;
+  --secondary-text-muted: rgb(0 0 0 / .62);
+  --secondary-light: #f8f5ee;
+  --secondary-track: #ece6d9;
+  --hover: #fcfcfa;
 
-  /* 10% — акцент: пройдене, головна кнопка, вибране. Тривога лише для затримки. */
-  --accent: #1f7a63;
-  --accent-hover: #1a6653;
-  --alarm: #b93815;
+  /* 10% — акцент: логотип і фокус; темніший — головна кнопка. Тривога лише для затримки. */
+  --brand: #ff4800;
+  --accent: #c93700;
+  --accent-hover: #9f2800;
+  --alarm: #d9002b;
+
+  /* Стани: пройдена частина шкали нейтральна, щоб затримка не губилася поруч з акцентом. */
+  --progress: #1f1f1f;
+  --success: #00823a;
 
   /* Спокійна тінь карток замість рамки. */
   --tile-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 4px 12px rgb(0 0 0 / .06);
@@ -63,7 +68,7 @@ button { cursor: pointer; }
 ul, ol { list-style: none; }
 h1 { font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.01em; }
 h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 .sr-only {
   position: absolute;
@@ -107,7 +112,7 @@ h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
   font-weight: 400;
   line-height: 20px;
   &[aria-invalid='true'] { border-color: var(--alarm); }
-  &:focus { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: 0; }
+  &:focus { border-color: var(--brand); outline: 1px solid var(--brand); outline-offset: 0; }
 }
 .field textarea { resize: vertical; }
 .field .field__number { width: 80px; }
@@ -131,7 +136,7 @@ h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
   white-space: nowrap;
   &::after { content: ''; position: absolute; z-index: 1; inset: 0; }
   &:focus-visible { outline: none; }
-  &:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+  &:focus-visible::after { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 6px; }
 }
 .gap-icon { position: relative; z-index: 2; display: inline-flex; color: var(--text-secondary); cursor: pointer; }
 .gap-icon--weak { gap: 4px; align-items: center; color: var(--alarm); font-size: 13px; white-space: nowrap; }

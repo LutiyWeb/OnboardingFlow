@@ -6,8 +6,8 @@
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: var(--secondary);
-  color: var(--secondary-text);
+  background: var(--brand);
+  color: #fff;
 }
 .sidebar {
   position: sticky;
@@ -20,10 +20,8 @@
   background: var(--secondary);
   color: var(--secondary-text);
   .brand { padding-inline: 8px; }
-  .brand__logo { background: var(--secondary-text); color: var(--secondary); }
   .icon-button { color: var(--secondary-text-muted); }
-  .icon-button:hover { background: rgb(255 255 255 / .08); color: #fff; }
-  :focus-visible { outline-color: var(--secondary-text); }
+  .icon-button:hover { background: rgb(0 0 0 / .05); color: var(--secondary-text); }
 }
 .sidebar__nav { display: grid; gap: 4px; margin-top: 24px; }
 .nav-item {
@@ -39,8 +37,8 @@
   text-align: left;
   text-decoration: none;
   white-space: nowrap;
-  &:hover { background: rgb(255 255 255 / .06); }
-  &.is-active { background: rgb(255 255 255 / .12); color: #fff; font-weight: 500; }
+  &:hover { background: rgb(0 0 0 / .04); }
+  &.is-active { background: var(--primary-surface); color: var(--secondary-text); font-weight: 500; }
 }
 .nav-item__count {
   min-width: 20px;
@@ -60,7 +58,7 @@
   gap: 8px;
   margin-top: auto;
   padding: 16px 0 0 8px;
-  border-top: 1px solid rgb(255 255 255 / .14);
+  border-top: 1px solid var(--line);
 }
 .identity { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .identity div { min-width: 0; }

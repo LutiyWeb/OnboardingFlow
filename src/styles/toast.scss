@@ -21,7 +21,7 @@
   > svg { margin-top: 8px; color: var(--text-secondary); }
   &.is-leaving { opacity: 0; transform: translateY(8px); }
 }
-.toast--success > svg { color: var(--accent); }
+.toast--success > svg { color: var(--success); }
 .toast--error > svg { color: var(--alarm); }
 .toast__content { flex: 1; min-width: 0; padding-block: 8px; overflow-wrap: anywhere; }
 .toast__title { font-weight: 500; }

@@ -6,7 +6,7 @@
   background: var(--secondary-track);
   &:first-child { border-radius: 3px 0 0 3px; }
   &:last-child { border-radius: 0 3px 3px 0; }
-  i { display: block; height: 100%; background: var(--accent); }
+  i { display: block; height: 100%; background: var(--progress); }
   &.is-delayed i { background: var(--alarm); }
 }
 .panel {
@@ -91,7 +91,7 @@
   > div { min-height: 0; overflow: hidden; }
   &:not([inert]) { grid-template-rows: 1fr; opacity: 1; }
 }
-.stage__marker { display: grid; place-items: center; width: 16px; height: 16px; flex: none; color: var(--accent); }
+.stage__marker { display: grid; place-items: center; width: 16px; height: 16px; flex: none; color: var(--success); }
 .stage__title { flex: 1; min-width: 0; color: var(--text-secondary); transition: color var(--duration-fast) var(--ease-out); }
 .stage__test { display: block; color: var(--text-secondary); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .stage__state { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -100,7 +100,7 @@
 .stage--completed { background: var(--primary-bg); }
 .stage--upcoming .stage__marker { border: 1px solid var(--text-secondary); border-radius: 50%; }
 .stage--current {
-  --stage-color: var(--accent);
+  --stage-color: var(--progress);
   background: var(--primary-surface);
   box-shadow: var(--shadow-raised);
   &.is-delayed { --stage-color: var(--alarm); }
@@ -113,7 +113,7 @@
   border: 0;
   legend { margin-bottom: 4px; color: var(--text-secondary); font-size: 13px; }
   label { display: flex; align-items: flex-start; gap: 8px; padding-block: 4px; cursor: pointer; }
-  input { width: 16px; height: 16px; margin-top: 2px; flex: none; accent-color: var(--accent); cursor: inherit; }
+  input { width: 16px; height: 16px; margin-top: 2px; flex: none; accent-color: var(--progress); cursor: inherit; }
   &:disabled label { color: var(--text-secondary); cursor: default; }
 }
 .feedback {
