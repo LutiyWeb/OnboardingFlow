@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { formatDate, formatDays, plural } from '../data/dates'
 import type { Feedback, TestResult } from '../data/newcomers'
 import type { PlanItem } from '../data/plans'
@@ -44,7 +44,7 @@ function actualText(stage: StageView) {
   return `${formatDays(actualDays)}, ${formatDate(startedOn)} – ${formatDate(record.completedOn ?? startedOn)}`
 }
 
-export default function StageCard({ stage, number, open, canComplete, canUndo, onToggle, onToggleItem, onComplete, onUndo, onFeedback }: {
+export default function StageCard({ stage, number, open, canComplete, canUndo, onToggle, onToggleItem, onComplete, onUndo, onFeedback, onDirtyChange }: {
   stage: StageView
   number: number
   open: boolean
@@ -56,11 +56,13 @@ export default function StageCard({ stage, number, open, canComplete, canUndo, o
   onComplete: (feedback: Feedback, test: TestResult) => void
   onUndo: () => void
   onFeedback: (feedback: Feedback) => void
+  onDirtyChange: (stageId: string, dirty: boolean) => void
 }) {
   const [editing, setEditing] = useState(false)
   const header = useRef<HTMLButtonElement>(null)
   const bodyId = useId()
   const { state, record, items } = stage
+  const reportDirty = useCallback((dirty: boolean) => onDirtyChange(stage.id, dirty), [onDirtyChange, stage.id])
   const [shownState, setShownState] = useState(state)
   const { clear, unclear } = record.feedback
   const mistakes = state === 'completed' && record.test ? record.test.mistakes : ''
@@ -129,7 +131,7 @@ export default function StageCard({ stage, number, open, canComplete, canUndo, o
             <FeedbackForm initial={record.feedback} initialTest={record.test} testTotal={state === 'current' ? stage.test.total : undefined}
               submitLabel={state === 'current' ? 'Завершити етап' : 'Зберегти'}
               note={state === 'current' && left > 0 ? `Не відмічено ${plural(left, 'пункт', 'пункти', 'пунктів')}. Етап усе одно можна завершити.` : undefined}
-              onSubmit={submit} onCancel={closeForm} />
+              onDirtyChange={reportDirty} onSubmit={submit} onCancel={closeForm} />
           )}
           {!editing && (state === 'completed' || (state === 'current' && canComplete)) && (
             <div className="actions">

@@ -1,14 +1,16 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Feedback, TestResult } from '../data/newcomers'
 
 /** Поля тесту показуємо, лише коли етап завершують. */
-export default function FeedbackForm({ initial, initialTest, testTotal, submitLabel, note, onSubmit, onCancel }: {
+export default function FeedbackForm({ initial, initialTest, testTotal, submitLabel, note, onDirtyChange, onSubmit, onCancel }: {
   initial: Feedback
   initialTest?: TestResult | null
   testTotal?: number
   submitLabel: string
   note?: string
+  /** Чи є у формі незбережене. */
+  onDirtyChange: (dirty: boolean) => void
   onSubmit: (feedback: Feedback, test: TestResult | null) => void
   onCancel: () => void
 }) {
@@ -19,6 +21,13 @@ export default function FeedbackForm({ initial, initialTest, testTotal, submitLa
   const [invalid, setInvalid] = useState(false)
   const correctField = useRef<HTMLInputElement>(null)
   const errorId = useId()
+
+  const dirty = clear !== initial.clear || unclear !== initial.unclear ||
+    (testTotal !== undefined && (correct !== (initialTest ? String(initialTest.correct) : '') || mistakes !== (initialTest?.mistakes ?? '')))
+  useEffect(() => {
+    onDirtyChange(dirty)
+    return () => onDirtyChange(false)
+  }, [dirty, onDirtyChange])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

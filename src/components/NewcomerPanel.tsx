@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatDate, formatDays, formatLongDate } from '../data/dates'
 import type { Newcomer } from '../data/newcomers'
 import { positionPlans } from '../data/plans'
@@ -20,6 +20,11 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
 }) {
   const { current, gaps } = view
   const decisions = useInbox().done.filter(({ card }) => card.newcomerId === person.id)
+
+  // Незбережені форми етапів: перед закриттям панель перепитає.
+  const [dirtyIds, setDirtyIds] = useState<string[]>([])
+  const changeDirty = useCallback((id: string, dirty: boolean) =>
+    setDirtyIds((ids) => dirty ? [...ids.filter((value) => value !== id), id] : ids.filter((value) => value !== id)), [])
 
   // Розкритий лише поточний етап. Коли він змінюється, набір розкритих починається заново.
   const currentId = current?.id
@@ -47,7 +52,7 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
   }, [currentId])
 
   return (
-    <SidePanel title={person.name} subtitle={positionPlans[person.position].title} onClose={onClose}>
+    <SidePanel dirty={dirtyIds.length > 0} title={person.name} subtitle={positionPlans[person.position].title} onClose={onClose}>
       {problem && <p className="notice" role="alert">{problem}</p>}
       <p className={view.delay > 0 ? 'delay-text' : undefined} role="status">
         {delayText(view) || (person.startDate > today ? `Починає ${formatLongDate(person.startDate)}` : statusLabels[view.status])}
@@ -86,6 +91,7 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
             onToggleItem={(itemId) => onChange((value) => toggleItem(value, stage.id, itemId))}
             onComplete={(feedback, test) => onChange((value) => completeStage(value, feedback, test, today))}
             onUndo={() => onChange(undoCompletion)}
+            onDirtyChange={changeDirty}
             onFeedback={(feedback) => onChange((value) => saveFeedback(value, stage.id, feedback))} />
         ))}
       </ol>
