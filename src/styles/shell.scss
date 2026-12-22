@@ -27,10 +27,39 @@
   padding: 24px 12px 16px;
   background: var(--secondary);
   color: var(--secondary-text);
-  .brand { padding-left: 4px; overflow: hidden; }
+  .brand {
+    padding-left: 4px;
+    overflow: hidden;
+    > span:last-child { transition: opacity var(--duration-base) var(--ease-hover); }
+  }
 }
 .brand__logo { flex: none; }
-.sidebar__nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 24px; }
+// У рядку з логотипом біля правого краю. У згорнутому меню з'їжджає під логотип, а розділи так само плавно звільняють місце.
+.sidebar__toggle {
+  position: absolute;
+  top: 22px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(0 0 0 / .05);
+  color: var(--secondary-text);
+  transition: top var(--duration-base) var(--ease-out), right var(--duration-base) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-hover);
+  &:hover { background: rgb(0 0 0 / .1); }
+  > svg { transform: rotate(180deg); transition: transform var(--duration-base) var(--ease-out); }
+}
+.sidebar__tip { display: none; }
+.sidebar__nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin-top: 24px;
+  transition: margin-top var(--duration-base) var(--ease-out);
+}
 .nav-item {
   display: flex;
   align-items: center;
@@ -66,11 +95,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 12px;
+  margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
-.sidebar__toggle { margin-top: auto; }
 .sidebar__exit { flex: none; width: 36px; }
 .identity { flex: 1 1 0; min-width: 0; padding-left: 10px; overflow: hidden; }
 .identity div { min-width: 0; }
@@ -96,6 +124,7 @@
   color: #fff;
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transform: translate(-4px, -50%);
@@ -110,6 +139,11 @@
     &:is(:hover, :focus-visible) .nav-item__label { @include label-tip-shown; }
   }
   .is-collapsed {
+    .brand > span:last-child { opacity: 0; }
+    .sidebar__nav { margin-top: 56px; }
+    .sidebar__toggle { top: 60px; right: 14px; > svg { transform: none; } }
+    .sidebar__tip { display: block; @include label-tip; }
+    .sidebar__toggle:is(:hover, :focus-visible) .sidebar__tip { @include label-tip-shown; }
     .identity { padding: 0; opacity: 0; }
     .nav-item { overflow: visible; }
     .nav-item__label { @include label-tip; }

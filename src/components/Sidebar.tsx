@@ -16,10 +16,14 @@ export default function Sidebar({ page, collapsed, onToggle, onExit }: {
   page: Page; collapsed: boolean; onToggle: () => void; onExit: () => void
 }) {
   const newCount = useInbox().fresh.length
+  const toggleTitle = collapsed ? 'Розгорнути меню' : 'Згорнути меню'
 
   return (
     <aside className="sidebar">
       <Brand />
+      <button type="button" className="sidebar__toggle" aria-label={toggleTitle} aria-expanded={!collapsed} onClick={onToggle}>
+        <Icon name="chevron" size={16} /><span className="sidebar__tip" aria-hidden="true">{toggleTitle}</span>
+      </button>
       <nav className="sidebar__nav" aria-label="Головне меню">
         {pages.map(({ id, title, icon }) => (
           <a key={id} href={`#${id}`} className={'nav-item' + (id === page ? ' is-active' : '')}
@@ -29,9 +33,6 @@ export default function Sidebar({ page, collapsed, onToggle, onExit }: {
           </a>
         ))}
       </nav>
-      <button type="button" className="nav-item sidebar__toggle" onClick={onToggle}>
-        <Icon name="sidebar" size={16} /><span className="nav-item__label">{collapsed ? 'Розгорнути меню' : 'Згорнути меню'}</span>
-      </button>
       <div className="sidebar__footer">
         <div className="identity">
           <div><strong>{demoUser.name}</strong><small>{demoUser.email}</small></div>
