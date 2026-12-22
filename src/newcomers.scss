@@ -137,6 +137,15 @@
   .newcomer__responsible .newcomer__label { display: inline; margin-right: 6px; }
 }
 
+.notice {
+  margin-bottom: 14px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: #fdf0dc;
+  color: #7d4504;
+  font-size: 13px;
+}
+
 html:has(dialog[open]) { overflow: hidden; }
 .panel {
   inset: 0 0 0 auto;
@@ -166,6 +175,7 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 .panel__body { display: grid; gap: 18px; padding: 20px 24px 32px; }
 .panel__body > * { min-width: 0; }
+.panel__body .notice { margin: 0; }
 .panel__status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
 
 .facts {

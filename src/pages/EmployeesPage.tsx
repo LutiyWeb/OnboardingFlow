@@ -4,11 +4,11 @@ import NewcomerRow from '../components/NewcomerRow'
 import { TimelineLegend } from '../components/OnboardingTimeline'
 import PageHeader from '../components/PageHeader'
 import { plural, todayDate } from '../data/dates'
-import { createDemoNewcomers } from '../data/newcomers'
 import { compareByUrgency, viewOf } from '../data/progress'
+import { useNewcomers } from '../data/useNewcomers'
 
 export default function EmployeesPage() {
-  const [newcomers, setNewcomers] = useState(() => createDemoNewcomers(todayDate()))
+  const { newcomers, problem, update } = useNewcomers()
   const [openId, setOpenId] = useState<string | null>(null)
   const today = todayDate()
   const rows = newcomers.map((person) => ({ person, view: viewOf(person, today) }))
@@ -21,6 +21,7 @@ export default function EmployeesPage() {
   return (
     <>
       <PageHeader title="Співробітники" subtitle={summary} />
+      {problem && <p className="notice" role="alert">{problem}</p>}
       <TimelineLegend />
       <section className="surface newcomers" aria-label="Новачки на адаптації">
         <div className="newcomers__head" aria-hidden="true">
@@ -33,8 +34,8 @@ export default function EmployeesPage() {
         </ul>
       </section>
       {opened && (
-        <NewcomerPanel key={opened.person.id} person={opened.person} view={opened.view} today={today}
-          onChange={(change) => setNewcomers((people) => people.map((person) => person.id === opened.person.id ? change(person) : person))} onClose={() => setOpenId((id) => id === opened.person.id ? null : id)} />
+        <NewcomerPanel key={opened.person.id} person={opened.person} view={opened.view} today={today} problem={problem}
+          onChange={(change) => update(opened.person.id, change)} onClose={() => setOpenId((id) => id === opened.person.id ? null : id)} />
       )}
     </>
   )

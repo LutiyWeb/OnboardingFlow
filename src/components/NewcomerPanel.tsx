@@ -9,10 +9,11 @@ import OnboardingTimeline from './OnboardingTimeline'
 import StageCard from './StageCard'
 import StatusBadge from './StatusBadge'
 
-export default function NewcomerPanel({ person, view, today, onChange, onClose }: {
+export default function NewcomerPanel({ person, view, today, problem, onChange, onClose }: {
   person: Newcomer
   view: NewcomerView
   today: string
+  problem: string
   onChange: (change: (person: Newcomer) => Newcomer) => void
   onClose: () => void
 }) {
@@ -44,6 +45,7 @@ export default function NewcomerPanel({ person, view, today, onChange, onClose }
           </button>
         </header>
         <div className="panel__body">
+          {problem && <p className="notice" role="alert">{problem}</p>}
           <div className="panel__status" role="status">
             <StatusBadge status={view.status} />{view.delay > 0 && <span>{delayText(view)}</span>}
           </div>
