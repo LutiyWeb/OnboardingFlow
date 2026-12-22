@@ -26,7 +26,7 @@
 .toast__content { flex: 1; min-width: 0; padding-block: 8px; overflow-wrap: anywhere; }
 .toast__title { font-weight: 500; }
 .toast__text { color: var(--text-secondary); font-size: 13px; }
-.toast__action { margin-top: 4px; border: 0; background: none; color: var(--accent); font-weight: 500; &:hover { color: var(--accent-hover); } }
+.toast__action { margin-top: 4px; border: 0; background: none; font-weight: 500; }
 
 // Останні кнопки панелі можна прокрутити вище за повідомлення.
 .panel:has(.toast) .panel__body { padding-bottom: 120px; }

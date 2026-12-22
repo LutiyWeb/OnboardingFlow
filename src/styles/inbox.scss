@@ -69,7 +69,7 @@
     cursor: pointer;
     &:hover { background: var(--hover); }
   }
-  &.is-late input { font-weight: 500; }
+  &.is-late input { color: var(--alarm); font-weight: 500; }
 }
 .tile__form {
   display: grid;

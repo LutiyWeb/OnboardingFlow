@@ -46,7 +46,7 @@ export default function Toast({ item, onDismiss, onRemove }: {
         <p className="toast__title">{title}</p>
         {text && <p className="toast__text">{text}</p>}
         {action && (
-          <button type="button" className="toast__action" onClick={() => { action.onClick(); onDismiss(id) }}>{action.label}</button>
+          <button type="button" className="toast__action text-link" onClick={() => { action.onClick(); onDismiss(id) }}>{action.label}</button>
         )}
       </div>
       <button type="button" className="icon-button" aria-label="Закрити повідомлення" onClick={() => onDismiss(id)}>

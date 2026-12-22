@@ -39,7 +39,7 @@ export default function DashboardPage() {
       <section aria-labelledby="waiting-title">
         <div className="dashboard__heading">
           <h2 id="waiting-title">Чекають рішення</h2>
-          <a href="#inbox">Відкрити всі</a>
+          <a className="text-link" href="#inbox">Відкрити всі</a>
         </div>
         {waiting.length === 0 ? <p className="dashboard__empty">Нових запитів немає</p> : (
           <ul className="dashboard__tiles">

@@ -25,10 +25,10 @@
   --secondary-track: #ece6d9;
   --hover: #f8f5ee;
 
-  /* 10% — акцент: логотип і фокус; темніший — головна кнопка. Тривога лише для затримки. */
+  /* 10% — в кожного кольору одна роль: brand — логотип і фокус, accent — головна дія, alarm — лише проблеми. */
   --brand: #ff4800;
-  --accent: #c93700;
-  --accent-hover: #9f2800;
+  --accent: #1f1f1f;
+  --accent-hover: #3a3a3a;
   --alarm: #d9002b;
 
   /* Стани: пройдена частина шкали нейтральна, щоб затримка не губилася поруч з акцентом. */
@@ -99,7 +99,7 @@ h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
 .button { padding: 0 12px; }
 // Натискання: легке затемнення без зміни розміру.
 .button, .icon-button, .nav-item, .stage__header { &:active { box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / .08); } }
-.button--primary { background: var(--accent); color: #fff; &:hover { background: var(--accent-hover); } }
+.button--primary { background: var(--accent); color: #fff; &:hover { background: var(--accent-hover); } &:active { background: #000; } }
 .button--outline { background: var(--primary-surface); border-color: var(--line-strong); &:hover { background: var(--hover); } }
 .icon-button {
   width: 36px;
@@ -122,10 +122,19 @@ h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
   line-height: 20px;
   &[aria-invalid='true'] { border-color: var(--alarm); }
   &:focus { border-color: var(--brand); outline: 1px solid var(--brand); outline-offset: 0; }
+  // Проміжок не дає помаранчевому фокусу злитися з червоною рамкою помилки.
+  &[aria-invalid='true']:focus { border-color: var(--alarm); outline-width: 2px; outline-offset: 2px; }
 }
 .field textarea { resize: vertical; }
 .field .field__number { width: 80px; }
 .field__error { color: var(--alarm); font-weight: 400; }
+// Посилання й дії в тексті: колір тексту, підкреслення темнішає під курсором.
+.text-link {
+  color: var(--text);
+  text-decoration: underline var(--line-strong);
+  text-underline-offset: 4px;
+  &:hover { text-decoration-color: currentcolor; }
+}
 .surface { border: 1px solid var(--line); border-radius: 8px; background: var(--primary-surface); }
 .notice {
   margin-bottom: 16px;
