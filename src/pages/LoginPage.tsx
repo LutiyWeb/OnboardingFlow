@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import Brand from '../components/Brand'
-import Icon from '../components/Icon'
 import { demoUser, signIn } from '../session'
 
 export default function LoginPage({ onEnter }: { onEnter: () => void }) {
@@ -20,7 +19,6 @@ export default function LoginPage({ onEnter }: { onEnter: () => void }) {
       <div className="auth__wrap">
         <Brand />
         <section className="auth__card">
-          <div className="auth__icon"><Icon name="lock" size={23} /></div>
           <h1>Вхід</h1>
           <p>Демо-дані вже заповнено.</p>
           <form className="auth__form" onSubmit={submit}>
@@ -33,7 +31,7 @@ export default function LoginPage({ onEnter }: { onEnter: () => void }) {
                 onChange={(event) => { setPassword(event.target.value); setError('') }} />
             </label>
             {error && <p className="form-error" role="alert">{error}</p>}
-            <button type="submit" className="button button--primary">Увійти<Icon name="chevron" size={17} /></button>
+            <button type="submit" className="button button--primary">Увійти</button>
           </form>
         </section>
       </div>
