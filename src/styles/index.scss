@@ -45,7 +45,9 @@
   /* Фокус поля: досить помітна й для клавіатури. */
   --shadow-field: 0 1px 3px rgb(0 0 0 / .18), 0 4px 16px rgb(0 0 0 / .16);
 
-  --duration-fast: 150ms;
+  /* Наведення: рівна крива, щоб зміну було видно оком, а не лише в перші кадри. */
+  --duration-fast: 220ms;
+  --ease-hover: ease;
   --duration-base: 220ms;
   --ease-out: cubic-bezier(.2, 0, 0, 1);
 
@@ -53,7 +55,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --duration-fast: 0s; --duration-base: 0s; }
+  // Кольори, тіні й прозорість лишаються плавними, переміщення й повороти зникають.
+  :root { --duration-base: 0s; }
+  *, *::before, *::after, *::backdrop {
+    transition-property: background-color, color, border-color, box-shadow, opacity, text-decoration-color !important;
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -75,7 +81,7 @@ ul, ol { list-style: none; }
 // Спільний плавний перехід для всього інтерактивного, рядків і карток. Нові елементи отримують його самі.
 // Інший темп задаємо через transition-duration, щоб не затерти список властивостей. Кільце фокуса з'являється одразу.
 a, button, input, textarea, select, li {
-  transition: var(--duration-fast) var(--ease-out);
+  transition: var(--duration-fast) var(--ease-hover);
   transition-property: background-color, color, border-color, box-shadow, opacity, transform, text-decoration-color;
 }
 h1 { font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.01em; }
@@ -160,7 +166,7 @@ h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
     font-size: 13px;
     text-decoration: underline var(--line-strong);
     text-underline-offset: 4px;
-    &:hover { text-decoration-color: currentcolor; }
+    &:hover { text-decoration-color: var(--text); }
   }
   input[type='date'] { position: absolute; inset: 0; width: 100%; min-height: 0; height: 100%; opacity: 0; pointer-events: none; }
   &.is-typing input[type='date'] { width: max-content; opacity: 1; pointer-events: auto; }
@@ -175,7 +181,7 @@ h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
   color: var(--text);
   text-decoration: underline var(--line-strong);
   text-underline-offset: 4px;
-  &:hover { text-decoration-color: currentcolor; }
+  &:hover { text-decoration-color: var(--text); }
 }
 .surface { border: 1px solid var(--line); border-radius: 8px; background: var(--primary-surface); }
 .notice {

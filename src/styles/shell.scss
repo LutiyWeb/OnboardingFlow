@@ -99,7 +99,7 @@
   opacity: 0;
   pointer-events: none;
   transform: translate(-4px, -50%);
-  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  transition: opacity var(--duration-fast) var(--ease-hover), transform var(--duration-fast) var(--ease-hover);
 }
 @mixin label-tip-shown { opacity: 1; transform: translate(0, -50%); }
 

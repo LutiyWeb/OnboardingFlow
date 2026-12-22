@@ -8,7 +8,7 @@
   padding: 12px;
   border-radius: 8px;
   background: var(--secondary-light);
-  transition: background-color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-hover);
   &.is-target { background: var(--secondary-track); }
   h2 { padding: 0 4px 12px; font-size: 13px; }
   h2 span { color: var(--text-secondary); font-weight: 400; font-variant-numeric: tabular-nums; }
@@ -27,8 +27,6 @@
   background: var(--primary-surface);
   box-shadow: var(--tile-shadow);
   overflow-wrap: anywhere;
-  // Після перетягування картка з'являється одразу, рух уже показала її копія під курсором.
-  transition-duration: 0s;
   > .button { width: 100%; margin-top: 12px; }
   // Картка, яку відкрили з повідомлення: тінь і короткий спалах тла замість рамки.
   &.is-focused { box-shadow: var(--shadow-raised); animation: tile-arrive calc(var(--duration-base) * 6) var(--ease-out); }
@@ -59,7 +57,7 @@ html:has(.tile.is-lifted) * { cursor: grabbing; }
   text-align: left;
   text-decoration: underline transparent;
   text-underline-offset: 4px;
-  &:hover { text-decoration-color: currentcolor; }
+  &:hover { text-decoration-color: var(--text); }
 }
 .tile__reason { color: var(--text-secondary); font-size: 13px; }
 .tile__resolution {
