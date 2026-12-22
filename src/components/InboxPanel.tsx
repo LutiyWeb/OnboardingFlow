@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { formatDate, todayDate } from '../data/dates'
 import { formatStamp, statusTitles } from '../data/history'
@@ -6,8 +6,7 @@ import { kindTitles, waitText } from '../data/inbox'
 import type { InboxCard, InboxDecision } from '../data/inbox'
 import { useInbox } from '../data/useInbox'
 import { demoUser } from '../session'
-import { useToastsInside } from '../toast'
-import Icon from './Icon'
+import SidePanel from './SidePanel'
 
 const tabs = [{ id: 'details', title: 'Деталі' }, { id: 'history', title: 'Історія' }] as const
 type TabId = typeof tabs[number]['id']
@@ -25,25 +24,8 @@ export default function OpenedInboxCard({ id, onClose, onOpenNewcomer }: {
 function InboxPanel({ card, decision, onClose, onOpenNewcomer }: {
   card: InboxCard; decision?: InboxDecision; onClose: () => void; onOpenNewcomer: (newcomerId: string) => void
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const [tab, setTab] = useState<TabId>('details')
-  const [closing, setClosing] = useState(false)
   const baseId = useId()
-  const close = () => setClosing(true)
-
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal()
-    // Інакше після кліку мишею браузер обвів би хрестик кільцем фокуса.
-    dialog.current?.focus()
-  }, [])
-  useToastsInside(dialog)
-
-  // Як і в картки новачка: панель спершу виїжджає, а потім закривається й повертає фокус.
-  useEffect(() => {
-    const panel = dialog.current
-    if (!closing || !panel) return
-    void Promise.allSettled(panel.getAnimations().map((animation) => animation.finished)).then(() => panel.close())
-  }, [closing])
 
   function switchTab(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
@@ -53,34 +35,19 @@ function InboxPanel({ card, decision, onClose, onOpenNewcomer }: {
   }
 
   return (
-    <dialog tabIndex={-1} className={'panel' + (closing ? ' is-closing' : '')} ref={dialog} aria-labelledby={`${baseId}-title`} onClose={onClose}
-      onCancel={(event) => { event.preventDefault(); close() }}
-      onClick={(event) => { if (event.target === dialog.current) close() }}>
-      <div className="panel__inner">
-        <header className="panel__header">
-          <div>
-            <h2 id={`${baseId}-title`}>{card.name}</h2>
-            <p>{kindTitles[card.kind]}</p>
-          </div>
-          <button type="button" className="icon-button" aria-label="Закрити" title="Закрити" onClick={close}>
-            <Icon name="close" size={16} />
-          </button>
-        </header>
-        <div className="panel__body">
-          <div className="tabs" role="tablist" aria-label="Картка" onKeyDown={switchTab}>
-            {tabs.map(({ id, title }) => (
-              <button type="button" role="tab" key={id} id={`${baseId}-${id}`} aria-selected={tab === id}
-                aria-controls={`${baseId}-panel`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}>{title}</button>
-            ))}
-          </div>
-          <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-${tab}`}>
-            {tab === 'details'
-              ? <Details card={card} decision={decision} onOpenNewcomer={() => onOpenNewcomer(card.newcomerId)} />
-              : <History card={card} />}
-          </div>
-        </div>
+    <SidePanel title={card.name} subtitle={kindTitles[card.kind]} onClose={onClose}>
+      <div className="tabs" role="tablist" aria-label="Картка" onKeyDown={switchTab}>
+        {tabs.map(({ id, title }) => (
+          <button type="button" role="tab" key={id} id={`${baseId}-${id}`} aria-selected={tab === id}
+            aria-controls={`${baseId}-panel`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}>{title}</button>
+        ))}
       </div>
-    </dialog>
+      <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-${tab}`}>
+        {tab === 'details'
+          ? <Details card={card} decision={decision} onOpenNewcomer={() => onOpenNewcomer(card.newcomerId)} />
+          : <History card={card} />}
+      </div>
+    </SidePanel>
   )
 }
 

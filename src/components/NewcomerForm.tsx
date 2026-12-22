@@ -7,38 +7,25 @@ import type { Newcomer } from '../data/newcomers'
 import { positionPlans } from '../data/plans'
 import type { PositionId } from '../data/plans'
 import { viewOf } from '../data/progress'
-import { useToastsInside } from '../toast'
 import DateButton from './DateButton'
-import Icon from './Icon'
+import SidePanel from './SidePanel'
+import type { SidePanelControls } from './SidePanel'
 
 const positions = Object.keys(positionPlans) as PositionId[]
 
 export default function NewcomerForm({ today, onAdd, onClose }: {
   today: string; onAdd: (person: Newcomer) => void; onClose: () => void
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const form = useRef<HTMLFormElement>(null)
   const [name, setName] = useState('')
   const [position, setPosition] = useState<PositionId | ''>('')
   const [startDate, setStartDate] = useState(today)
   const [responsible, setResponsible] = useState<string[]>([])
   const [checked, setChecked] = useState(false)
-  const [closing, setClosing] = useState(false)
-  const close = () => setClosing(true)
+  const dirty = name.trim() !== '' || position !== '' || startDate !== today
 
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal()
-    // showModal ставить фокус на хрестик, а заповнення починається з імені.
-    form.current?.querySelector('input')?.focus()
-  }, [])
-  useToastsInside(dialog)
-
-  // Як і в картки новачка: форма спершу виїжджає, а потім закривається й повертає фокус.
-  useEffect(() => {
-    const panel = dialog.current
-    if (!closing || !panel) return
-    void Promise.allSettled(panel.getAnimations().map((animation) => animation.finished)).then(() => panel.close())
-  }, [closing])
+  // showModal ставить фокус на хрестик, а заповнення починається з імені.
+  useEffect(() => { form.current?.querySelector('input')?.focus() }, [])
 
   const validDate = isDate(startDate) && Math.abs(daysBetween(today, startDate)) <= 365
   const errors = {
@@ -55,7 +42,7 @@ export default function NewcomerForm({ today, onAdd, onClose }: {
     setResponsible(value ? defaultMentors[value] : [])
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>, { closing, close }: SidePanelControls) {
     event.preventDefault()
     if (closing) return
     if (!position || Object.values(errors).some(Boolean) || responsible.some((value) => !value.trim())) {
@@ -76,16 +63,9 @@ export default function NewcomerForm({ today, onAdd, onClose }: {
     <span className="field__error" id={`new-${key}-error`}>{errorOf(key)}</span>
 
   return (
-    <dialog className={'panel' + (closing ? ' is-closing' : '')} ref={dialog} aria-labelledby="new-title" onClose={onClose}
-      onCancel={(event) => { event.preventDefault(); close() }}>
-      <div className="panel__inner">
-        <header className="panel__header">
-          <h2 id="new-title">Новий співробітник</h2>
-          <button type="button" className="icon-button" aria-label="Закрити" title="Закрити" onClick={close}>
-            <Icon name="close" size={16} />
-          </button>
-        </header>
-        <form className="panel__body" ref={form} onSubmit={submit} noValidate>
+    <SidePanel title="Новий співробітник" dirty={dirty} onClose={onClose}>
+      {(panel) => (
+        <form className="new-newcomer" ref={form} onSubmit={(event) => submit(event, panel)} noValidate>
           <label className="field">Ім’я та прізвище
             <input value={name} maxLength={80} autoComplete="off" required {...describe('name')}
               onChange={(event) => setName(event.target.value)} />
@@ -138,11 +118,11 @@ export default function NewcomerForm({ today, onAdd, onClose }: {
 
           <div className="actions">
             <button type="submit" className="button button--primary">Додати</button>
-            <button type="button" className="button button--soft" onClick={close}>Скасувати</button>
+            <button type="button" className="button button--soft" onClick={panel.requestClose}>Скасувати</button>
           </div>
         </form>
-      </div>
-    </dialog>
+      )}
+    </SidePanel>
   )
 }
 
