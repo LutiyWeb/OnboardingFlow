@@ -22,6 +22,10 @@ npm run build
 npm run lint
 ```
 
+## Правила UI
+
+Цвета, размеры и правила содержания для всех экранов: [docs/ui-rules.md](docs/ui-rules.md).
+
 ## Структура
 
 - `src/App.tsx` — выбор между входом и приложением
@@ -32,3 +36,4 @@ npm run lint
 - `src/data/storage.ts` — проверка и сохранение в localStorage
 - `src/pages/` — экраны
 - `src/components/` — каркас, меню и общие элементы
+- `src/styles/` — переменные и общие стили, каркас, список, панель
