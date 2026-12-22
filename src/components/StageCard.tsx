@@ -38,16 +38,18 @@ function actualText(stage: StageView) {
   const { state, startedOn, actualDays, record } = stage
   if (state === 'upcoming' || startedOn === null) return 'Ще не почався'
   if (state === 'current') {
-    return actualDays === 0 ? 'Почнеться завтра' : `Триває ${formatDays(actualDays)}, з ${formatDate(startedOn)}`
+    return actualDays === 0 ? `Почнеться ${formatDate(startedOn)}` : `Триває ${formatDays(actualDays)}, з ${formatDate(startedOn)}`
   }
   if (actualDays === 0) return `Того ж дня, ${formatDate(startedOn)}`
   return `${formatDays(actualDays)}, ${formatDate(startedOn)} – ${formatDate(record.completedOn ?? startedOn)}`
 }
 
-export default function StageCard({ stage, number, open, canUndo, onToggle, onToggleItem, onComplete, onUndo, onFeedback }: {
+export default function StageCard({ stage, number, open, canComplete, canUndo, onToggle, onToggleItem, onComplete, onUndo, onFeedback }: {
   stage: StageView
   number: number
   open: boolean
+  /** Етап не можна завершити до першого дня новачка. */
+  canComplete: boolean
   canUndo: boolean
   onToggle: () => void
   onToggleItem: (itemId: string) => void
@@ -129,7 +131,7 @@ export default function StageCard({ stage, number, open, canUndo, onToggle, onTo
               note={state === 'current' && left > 0 ? `Не відмічено ${plural(left, 'пункт', 'пункти', 'пунктів')}. Етап усе одно можна завершити.` : undefined}
               onSubmit={submit} onCancel={closeForm} />
           )}
-          {!editing && state !== 'upcoming' && (
+          {!editing && (state === 'completed' || (state === 'current' && canComplete)) && (
             <div className="actions">
               {state === 'current'
                 ? <button type="button" className="button button--primary" onClick={() => setEditing(true)}>Завершити етап…</button>

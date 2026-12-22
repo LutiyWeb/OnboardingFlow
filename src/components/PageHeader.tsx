@@ -1,8 +1,11 @@
-export default function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+import type { ReactNode } from 'react'
+
+export default function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
-    <header className="workspace-header">
+    <header className={'workspace-header' + (action ? ' workspace-header--action' : '')}>
       <h1>{title}</h1>
       {subtitle && <p>{subtitle}</p>}
+      {action}
     </header>
   )
 }

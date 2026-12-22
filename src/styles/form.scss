@@ -1,0 +1,44 @@
+.workspace-header--action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.field select {
+  width: 100%;
+  height: 38px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--primary-surface);
+  color: inherit;
+  font: 400 14px/20px var(--font);
+  cursor: pointer;
+  &:focus { border-color: var(--brand); outline: 1px solid var(--brand); }
+  &[aria-invalid='true'] { border-color: var(--alarm); }
+}
+.new-newcomer__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.new-newcomer__plan {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--secondary-light);
+  p { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+  strong { font-weight: 500; }
+  ol { display: grid; gap: 16px; margin-top: 16px; }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    align-items: start;
+    gap: 8px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .new-newcomer__pair, .new-newcomer__plan li { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,4 +1,5 @@
 import { addDays } from './dates'
+import { positionPlans } from './plans'
 import type { PositionId } from './plans'
 
 export type Feedback = { clear: string; unclear: string }
@@ -30,6 +31,16 @@ const noFeedback: Feedback = { clear: '', unclear: '' }
 
 function stage(stageId: string, responsible: string, facts: Partial<StageRecord> = {}): StageRecord {
   return { stageId, responsible, completedOn: null, doneItems: [], feedback: noFeedback, test: null, ...facts }
+}
+
+/** Новачок з усіма етапами плану своєї позиції. */
+export function createNewcomer({ name, position, startDate, responsible }: {
+  name: string; position: PositionId; startDate: string; responsible: string[]
+}): Newcomer {
+  return {
+    id: crypto.randomUUID(), name: name.trim(), position, startDate,
+    stages: positionPlans[position].stages.map(({ id }, index) => stage(id, responsible[index]?.trim() ?? '')),
+  }
 }
 
 const result = (correct: number, mistakes = ''): TestResult => ({ correct, total: 10, mistakes })

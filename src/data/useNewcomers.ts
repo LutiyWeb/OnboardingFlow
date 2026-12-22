@@ -17,12 +17,15 @@ export function useNewcomersState() {
   })
 
   /** Перша ж зміна зберігає весь список із конкретними датами. */
-  function update(id: string, change: (person: Newcomer) => Newcomer) {
-    const newcomers = state.newcomers.map((person) => person.id === id ? change(person) : person)
+  function save(newcomers: Newcomer[]) {
     setState({ newcomers, problem: writeNewcomers(newcomers) ? '' : writeMessage })
   }
 
-  return { ...state, update }
+  const update = (id: string, change: (person: Newcomer) => Newcomer) =>
+    save(state.newcomers.map((person) => person.id === id ? change(person) : person))
+  const add = (person: Newcomer) => save([...state.newcomers, person])
+
+  return { ...state, update, add }
 }
 
 export const NewcomersContext = createContext<ReturnType<typeof useNewcomersState> | null>(null)

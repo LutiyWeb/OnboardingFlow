@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { formatDate, formatDays } from '../data/dates'
+import { formatDate, formatDays, formatLongDate } from '../data/dates'
 import type { Newcomer } from '../data/newcomers'
 import { positionPlans } from '../data/plans'
 import { completeStage, delayText, saveFeedback, statusLabels, toggleItem, undoCompletion } from '../data/progress'
@@ -78,7 +78,9 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
         </header>
         <div className="panel__body">
           {problem && <p className="notice" role="alert">{problem}</p>}
-          <p className={view.delay > 0 ? 'delay-text' : undefined} role="status">{delayText(view) || statusLabels[view.status]}</p>
+          <p className={view.delay > 0 ? 'delay-text' : undefined} role="status">
+            {delayText(view) || (person.startDate > today ? `Починає ${formatLongDate(person.startDate)}` : statusLabels[view.status])}
+          </p>
           <div>
             <StageBar startDate={person.startDate} view={view} />
             <div className="panel__caption" aria-hidden="true">
@@ -108,6 +110,7 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
           <ol className="stages" ref={stageList}>
             {view.stages.map((stage, index) => (
               <StageCard key={stage.id} stage={stage} number={index + 1} canUndo={stage === view.lastCompleted}
+                canComplete={person.startDate <= today}
                 open={openIds.includes(stage.id)} onToggle={() => toggleStage(stage.id)}
                 onToggleItem={(itemId) => onChange((value) => toggleItem(value, stage.id, itemId))}
                 onComplete={(feedback, test) => onChange((value) => completeStage(value, feedback, test, today))}
