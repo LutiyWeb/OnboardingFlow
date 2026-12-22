@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react'
+import type { Page } from '../usePage'
 import Sidebar from './Sidebar'
 
-export default function AppShell({ children, onExit }: { children: ReactNode; onExit: () => void }) {
+export default function AppShell({ children, page, onExit }: {
+  children: ReactNode; page: Page; onExit: () => void
+}) {
   return (
     <div className="shell">
-      <Sidebar onExit={onExit} />
+      <Sidebar page={page} onExit={onExit} />
       <main className="workspace">
         <div className="workspace__inner">{children}</div>
       </main>

@@ -44,4 +44,6 @@ export function plural(count: number, one: string, few: string, many: string) {
   return `${count}\u00a0${rule === 'one' ? one : rule === 'few' ? few : many}`
 }
 
+export const formatQuestions = (count: number) => plural(count, 'питання чекає', 'питання чекають', 'питань чекають')
+
 export const formatDays = (count: number) => plural(count, 'день', 'дні', 'днів')

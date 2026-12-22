@@ -4,6 +4,7 @@ import type { Newcomer } from '../data/newcomers'
 import { positionPlans } from '../data/plans'
 import { completeStage, delayText, saveFeedback, statusLabels, toggleItem, undoCompletion } from '../data/progress'
 import type { NewcomerView } from '../data/progress'
+import { useInbox } from '../data/useInbox'
 import { useToastsInside } from '../toast'
 import Icon from './Icon'
 import StageBar from './StageBar'
@@ -19,6 +20,7 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const { current, gaps } = view
+  const decisions = useInbox().done.filter(({ card }) => card.newcomerId === person.id)
 
   // Модальний dialog сам тримає фокус, закривається з Esc і повертає фокус у список.
   useEffect(() => {
@@ -90,6 +92,12 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
             <section className="gaps" aria-labelledby="gaps-title">
               <h3 id="gaps-title"><Icon name="question" size={16} />Що лишилося незрозумілим</h3>
               <ul>{gaps.map((stage) => <li key={stage.id}><span>{stage.title}</span>{stage.record.feedback.unclear}</li>)}</ul>
+            </section>
+          )}
+          {decisions.length > 0 && (
+            <section className="gaps" aria-labelledby="decisions-title">
+              <h3 id="decisions-title">Рішення керівника</h3>
+              <ul>{decisions.map(({ card, resolution }) => <li key={card.id}><span>{card.text}</span>{resolution}</li>)}</ul>
             </section>
           )}
           <h3>Етапи</h3>
