@@ -15,6 +15,7 @@
   max-width: 100%;
   height: 100dvh;
   max-height: none;
+  scroll-behavior: smooth;
   border: 0;
   background: var(--primary-surface);
   color: var(--text);
@@ -61,24 +62,37 @@
 .stages { display: grid; gap: 8px; }
 .stage {
   border-radius: 8px;
-  summary {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 16px;
-    border-radius: 8px;
-    // Липка шапка панелі не закриває заголовок, коли на нього переходить фокус.
-    scroll-margin-top: 96px;
-    list-style: none;
-    cursor: pointer;
-    &::-webkit-details-marker { display: none; }
-    > svg { color: var(--text-secondary); }
-    &:hover .stage__title { color: var(--text); }
-  }
-  &[open] summary > svg { transform: rotate(90deg); }
+  transition: background-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+  h4 { font: inherit; }
+}
+.stage__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 8px;
+  // Липка шапка панелі не закриває заголовок, коли на нього переходить фокус.
+  scroll-margin-block: 96px 16px;
+  background: transparent;
+  text-align: left;
+  transition: background-color var(--duration-fast) var(--ease-out);
+  > svg { color: var(--text-secondary); transition: transform var(--duration-base) var(--ease-out); }
+  &[aria-expanded='true'] > svg { transform: rotate(90deg); }
+  &:hover { background: var(--hover); }
+  &:hover .stage__title { color: var(--text); }
+}
+.stage__collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out);
+  > div { min-height: 0; overflow: hidden; }
+  &:not([inert]) { grid-template-rows: 1fr; opacity: 1; }
 }
 .stage__marker { display: grid; place-items: center; width: 16px; height: 16px; flex: none; color: var(--accent); }
-.stage__title { flex: 1; min-width: 0; color: var(--text-secondary); }
+.stage__title { flex: 1; min-width: 0; color: var(--text-secondary); transition: color var(--duration-fast) var(--ease-out); }
 .stage__state { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
 
 // Пройдений — галочка на заливці, поточний — піднята картка з тінню, майбутній — порожнє коло без тла.
@@ -116,4 +130,8 @@
   .panel__header, .panel__body { padding-inline: 16px; }
   .stage__body { padding-left: 16px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel { scroll-behavior: auto; }
 }

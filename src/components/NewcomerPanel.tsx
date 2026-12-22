@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatDate, formatDays } from '../data/dates'
 import type { Newcomer } from '../data/newcomers'
 import { positionPlans } from '../data/plans'
@@ -24,14 +24,29 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
     if (!dialog.current?.open) dialog.current?.showModal()
   }, [])
 
-  // Поточний етап змінився: список етапів створюється заново, розкритий лише поточний, фокус іде на нього.
-  const stageList = useRef<HTMLOListElement>(null)
+  // Розкритий лише поточний етап. Коли він змінюється, набір розкритих починається заново.
   const currentId = current?.id
-  const shownId = useRef(currentId)
+  const [openIds, setOpenIds] = useState(currentId ? [currentId] : [])
+  const [shownId, setShownId] = useState(currentId)
+  if (shownId !== currentId) {
+    setShownId(currentId)
+    setOpenIds(currentId ? [currentId] : [])
+  }
+  const toggleStage = (id: string) =>
+    setOpenIds((ids) => ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id])
+
+  // Фокус переходить на новий поточний етап одразу, а прокрутка чекає, доки закінчиться анімація.
+  const stageList = useRef<HTMLOListElement>(null)
+  const focusedId = useRef(currentId)
   useEffect(() => {
-    if (shownId.current === currentId) return
-    shownId.current = currentId
-    stageList.current?.querySelector<HTMLElement>('.stage--current > summary, li:last-child > .stage--completed > summary')?.focus()
+    if (focusedId.current === currentId) return
+    focusedId.current = currentId
+    const list = stageList.current
+    const header = list?.querySelector<HTMLElement>('.stage--current .stage__header, .stage--completed:last-child .stage__header')
+    if (!list || !header) return
+    header.focus({ preventScroll: true })
+    void Promise.allSettled(list.getAnimations({ subtree: true }).map((animation) => animation.finished))
+      .then(() => header.scrollIntoView({ block: 'nearest' }))
   }, [currentId])
 
   // Подія close приходить із запізненням, тому список оновлюємо одразу.
@@ -76,9 +91,10 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
             </section>
           )}
           <h3>Етапи</h3>
-          <ol className="stages" ref={stageList} key={currentId ?? 'completed'}>
+          <ol className="stages" ref={stageList}>
             {view.stages.map((stage, index) => (
               <StageCard key={stage.id} stage={stage} number={index + 1} canUndo={stage === view.lastCompleted}
+                open={openIds.includes(stage.id)} onToggle={() => toggleStage(stage.id)}
                 onToggleItem={(itemId) => onChange((value) => toggleItem(value, stage.id, itemId))}
                 onComplete={(feedback) => onChange((value) => completeStage(value, feedback, today))}
                 onUndo={() => onChange(undoCompletion)}

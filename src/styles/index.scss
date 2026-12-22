@@ -30,7 +30,15 @@
   /* Тінь лише в того, що у фокусі уваги. */
   --shadow-raised: 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px rgb(0 0 0 / .10);
 
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --ease-out: cubic-bezier(.2, 0, 0, 1);
+
   --font: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-fast: 0s; --duration-base: 0s; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
