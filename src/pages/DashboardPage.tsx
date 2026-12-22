@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import FinishChart from '../components/FinishChart'
+import OpenedInboxCard from '../components/InboxPanel'
 import InboxTile from '../components/InboxTile'
 import OpenedNewcomer from '../components/OpenedNewcomer'
 import PageHeader from '../components/PageHeader'
@@ -13,6 +14,7 @@ export default function DashboardPage() {
   const { newcomers, problem } = useNewcomers()
   const inbox = useInbox()
   const [openId, setOpenId] = useState<string | null>(null)
+  const [openCardId, setOpenCardId] = useState<string | null>(null)
   const today = todayDate()
   const { stuck, finishes, activeCount, completedCount, averageProgress } = overviewOf(newcomers, today)
   // Затримки вже показано у списку вище, тому тут лише інші питання.
@@ -43,7 +45,7 @@ export default function DashboardPage() {
         </div>
         {waiting.length === 0 ? <p className="dashboard__empty">Нових запитів немає</p> : (
           <ul className="dashboard__tiles">
-            {waiting.map((card) => <InboxTile key={card.id} card={card} onOpen={setOpenId} />)}
+            {waiting.map((card) => <InboxTile key={card.id} card={card} onOpen={setOpenId} onOpenCard={setOpenCardId} />)}
           </ul>
         )}
       </section>
@@ -54,6 +56,8 @@ export default function DashboardPage() {
         <FinishChart people={finishes} today={today} onOpen={setOpenId} />
       </section>
 
+      <OpenedInboxCard id={openCardId} onClose={() => setOpenCardId(null)}
+        onOpenNewcomer={(id) => { setOpenCardId(null); setOpenId(id) }} />
       <OpenedNewcomer id={openId} onClose={() => setOpenId(null)} />
     </div>
   )

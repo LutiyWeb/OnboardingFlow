@@ -1,0 +1,59 @@
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--secondary-light);
+  button {
+    flex: 1;
+    min-height: 36px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+    &:hover { background: var(--secondary-track); }
+    &[aria-selected='true'] { background: var(--primary-surface); box-shadow: var(--tile-shadow); color: var(--text); }
+  }
+}
+.card-details {
+  display: grid;
+  gap: 20px;
+  overflow-wrap: anywhere;
+  dt { color: var(--text-secondary); font-size: 13px; }
+}
+.card-details__reason { margin-top: 4px; color: var(--text-secondary); font-size: 13px; }
+
+// Лінія часу: крапка на кожному записі, найновіший зверху темний.
+.history {
+  li { position: relative; padding: 0 0 20px 24px; overflow-wrap: anywhere; }
+  li::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  li:first-child::before { background: var(--progress); }
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background: var(--secondary-track);
+  }
+  strong { font-weight: 500; }
+}
+.history__meta { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+// Уся картка клікабельна, фокус схованої кнопки видно на ній самій.
+.tile {
+  cursor: pointer;
+  &:hover { box-shadow: var(--shadow-raised); }
+  &:has(.tile__open:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+}

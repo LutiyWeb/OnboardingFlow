@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react'
 import { addDays, todayDate } from './dates'
 import { createDemoInbox, newCards, readInbox, releaseCard, resolveCard, takeCard, writeInbox } from './inbox'
+import { historyOf } from './history'
 import type { InboxCard, InboxDecision, InboxState } from './inbox'
 import type { Newcomer } from './newcomers'
 
@@ -16,6 +17,7 @@ export function useInboxState(newcomers: Newcomer[]) {
 
   return {
     problem,
+    history: (card: InboxCard) => historyOf(card, state),
     fresh: newCards(state, newcomers, today),
     working: state.decisions
       .filter((item): item is Extract<InboxDecision, { state: 'working' }> => item.state === 'working')

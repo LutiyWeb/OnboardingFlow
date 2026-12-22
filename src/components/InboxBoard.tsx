@@ -57,7 +57,9 @@ const watchCanDrag = (update: () => void) => {
   return () => canDragQuery.removeEventListener('change', update)
 }
 
-export default function InboxBoard({ cardId, onOpen }: { cardId: string | null; onOpen: (newcomerId: string) => void }) {
+export default function InboxBoard({ cardId, onOpen, onOpenCard }: {
+  cardId: string | null; onOpen: (newcomerId: string) => void; onOpenCard: (cardId: string) => void
+}) {
   const { fresh, working, done, take, release } = useInbox()
   const canDrag = useSyncExternalStore(watchCanDrag, () => canDragQuery.matches)
   const sensors = useSensors(useSensor(CardSensor, { activationConstraint: { distance: 6 } }))
@@ -96,7 +98,7 @@ export default function InboxBoard({ cardId, onOpen }: { cardId: string | null; 
                 {items.map(({ card, decision }) => {
                   const resolving = resolvingIds.includes(card.id)
                   return (
-                    <DraggableTile key={card.id} card={card} decision={decision} focused={card.id === cardId} onOpen={onOpen}
+                    <DraggableTile key={card.id} card={card} decision={decision} focused={card.id === cardId} onOpen={onOpen} onOpenCard={onOpenCard}
                       canDrag={canDrag && id !== 'done' && !resolving}
                       resolving={resolving} onResolvingChange={(open) => setResolving(card.id, open)} />
                   )
@@ -108,7 +110,7 @@ export default function InboxBoard({ cardId, onOpen }: { cardId: string | null; 
       </div>
       <DragOverlay wrapperElement="ul"
         dropAnimation={matchMedia('(prefers-reduced-motion: reduce)').matches ? null : dropAnimation}>
-        {dragged && <InboxTile card={dragged.card} decision={dragged.decision} lifted onOpen={onOpen} />}
+        {dragged && <InboxTile card={dragged.card} decision={dragged.decision} lifted onOpen={onOpen} onOpenCard={onOpenCard} />}
       </DragOverlay>
     </DndContext>
   )

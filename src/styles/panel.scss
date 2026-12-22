@@ -170,3 +170,6 @@
 @media (prefers-reduced-motion: reduce) {
   .panel { scroll-behavior: auto; }
 }
+
+// Сама панель отримує фокус лише для читання з екрана, кільце їй не потрібне.
+.panel:focus { outline: none; }

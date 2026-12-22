@@ -3,13 +3,11 @@ import type { CSSProperties, FormEvent, Ref } from 'react'
 import { flushSync } from 'react-dom'
 import type { DraggableSyntheticListeners } from '@dnd-kit/core'
 import { formatDate, todayDate } from '../data/dates'
-import { waitText } from '../data/inbox'
+import { kindTitles, waitText } from '../data/inbox'
 import type { InboxCard, InboxDecision } from '../data/inbox'
 import { useInbox } from '../data/useInbox'
 import DateButton from './DateButton'
 import Icon from './Icon'
-
-const kinds: Record<InboxCard['kind'], string> = { delay: 'Затримка', request: 'Запит', test: 'Результат тесту' }
 
 /** Картка плавно переїжджає в іншу колонку там, де браузер це вміє. */
 function move(change: () => void) {
@@ -17,7 +15,7 @@ function move(change: () => void) {
   document.startViewTransition(() => flushSync(change))
 }
 
-export default function InboxTile({ card, decision, focused = false, resolving = false, lifted = false, drag, onOpen, onResolvingChange }: {
+export default function InboxTile({ card, decision, focused = false, resolving = false, lifted = false, drag, onOpen, onOpenCard, onResolvingChange }: {
   card: InboxCard
   decision?: InboxDecision
   focused?: boolean
@@ -27,6 +25,8 @@ export default function InboxTile({ card, decision, focused = false, resolving =
   lifted?: boolean
   drag?: { ref: Ref<HTMLLIElement>; enabled: boolean; active: boolean; listeners: DraggableSyntheticListeners }
   onOpen: (newcomerId: string) => void
+  /** Подробиці й історія самої картки. */
+  onOpenCard: (cardId: string) => void
   onResolvingChange?: (open: boolean) => void
 }) {
   const { take, resolve } = useInbox()
@@ -41,14 +41,17 @@ export default function InboxTile({ card, decision, focused = false, resolving =
   }
 
   return (
-    <li ref={drag?.ref} {...drag?.listeners} id={lifted ? undefined : card.id} inert={lifted}
+    // Клік по вільному місцю картки. З клавіатури те саме робить схована кнопка всередині.
+    <li onClick={(event) => { if (!(event.target as Element).closest('button, a, input, label, form, .tile__due')) onOpenCard(card.id) }}
+      ref={drag?.ref} {...drag?.listeners} id={lifted ? undefined : card.id} inert={lifted}
       className={'tile' + (focused ? ' is-focused' : '') + (lifted ? ' is-lifted' : '') +
         (drag?.enabled ? ' is-draggable' : '') + (drag?.active ? ' is-dragging' : '')}
       style={lifted ? undefined : { viewTransitionName: `tile-${card.id.replaceAll(/[^\w-]/g, '-')}` } as CSSProperties}>
       <div className="tile__meta">
-        <span className={card.kind === 'delay' ? 'delay-text' : undefined}>{kinds[card.kind]}</span>
+        <span className={card.kind === 'delay' ? 'delay-text' : undefined}>{kindTitles[card.kind]}</span>
         <span>{decision?.state === 'done' ? formatDate(decision.doneOn) : waitText(card, today)}</span>
       </div>
+      <button type="button" className="tile__open sr-only" aria-haspopup="dialog" onClick={() => onOpenCard(card.id)}>Подробиці й історія: {card.name}</button>
       <button type="button" className="tile__name" aria-haspopup="dialog" onClick={() => onOpen(card.newcomerId)}>{card.name}</button>
       <p>{card.text}</p>
       {decision?.state === 'done'

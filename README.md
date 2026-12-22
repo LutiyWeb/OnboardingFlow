@@ -34,8 +34,9 @@ npm run lint
 - `src/data/newcomers.ts` — факты о новичках и демо-данные
 - `src/data/progress.ts` — правило задержки, прогресс, статус и изменения этапов
 - `src/data/storage.ts` — проверка и сохранение в localStorage
-- `src/data/inbox.ts` — картки «Чекають рішення», рішення керівника зберігаються під ключом `onboardflow:inbox:v1`
+- `src/data/inbox.ts` — картки «Чекають рішення», рішення керівника зберігаються під ключом `onboardflow:inbox:v2`
 - `src/data/mentors.ts` — хто зазвичай веде етапи кожної позиції
+- `src/data/history.ts` — історія картки: хто, коли й куди її переніс
 - `src/data/overview.ts` — зведення для екрана «Огляд»
 - `src/usePage.ts` — поточна сторінка з адреси
 - `src/pages/` — экраны
