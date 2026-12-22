@@ -48,6 +48,10 @@
   .list__left { grid-area: left; }
   .list__delay { grid-area: delay; }
 }
+// Тут ім’я стоїть у вузькій колонці, тому лишається іконка з текстом для скринрідера.
+@container (max-width: 860px) {
+  .gap-icon__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 @container (max-width: 640px) {
   .list__row {
     grid-template-columns: minmax(0, 1fr) auto;

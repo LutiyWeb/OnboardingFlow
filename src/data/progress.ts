@@ -1,5 +1,5 @@
 import { addDays, daysBetween, formatDays } from './dates'
-import type { Feedback, Newcomer, StageRecord } from './newcomers'
+import type { Feedback, Newcomer, StageRecord, TestResult } from './newcomers'
 import { positionPlans } from './plans'
 import type { StageTemplate } from './plans'
 
@@ -32,6 +32,9 @@ export type StageView = StageTemplate & {
   delay: number
 }
 
+/** Етап із результатом, нижчим за прохідний бал. */
+export type WeakStage = StageView & { record: StageRecord & { test: TestResult } }
+
 export type NewcomerView = {
   stages: StageView[]
   current: StageView | null
@@ -44,6 +47,8 @@ export type NewcomerView = {
   status: Status
   /** Етапи, після яких лишилося щось незрозуміле. */
   gaps: StageView[]
+  /** Етапи зі слабким результатом тесту. */
+  weak: WeakStage[]
 }
 
 export const statusLabels: Record<Status, string> = {
@@ -51,6 +56,15 @@ export const statusLabels: Record<Status, string> = {
   'first-day': 'Перший день',
   'on-track': 'За планом',
   completed: 'Завершено',
+}
+
+/** Прогалини рахуємо з результату й не зберігаємо. Повернений у роботу етап не оцінюємо. */
+export function hasTestGaps(stage: StageView): stage is WeakStage {
+  return stage.state === 'completed' && stage.record.test !== null && stage.record.test.correct < stage.test.passing
+}
+
+export function weakResults(newcomers: Newcomer[], today: string) {
+  return newcomers.flatMap((person) => viewOf(person, today).weak.map((stage) => ({ person, stage, result: stage.record.test })))
 }
 
 export function viewOf(person: Newcomer, today: string): NewcomerView {
@@ -94,6 +108,7 @@ export function viewOf(person: Newcomer, today: string): NewcomerView {
       : current.delay > 0 ? 'delayed'
         : daysBetween(person.startDate, today) <= 0 ? 'first-day' : 'on-track',
     gaps: stages.filter((stage) => stage.record.feedback.unclear.trim() !== ''),
+    weak: stages.filter(hasTestGaps),
   }
 }
 
@@ -142,11 +157,11 @@ export function saveFeedback(person: Newcomer, stageId: string, feedback: Feedba
   }))
 }
 
-export function completeStage(person: Newcomer, feedback: Feedback, today: string) {
+export function completeStage(person: Newcomer, feedback: Feedback, test: TestResult, today: string) {
   const current = person.stages.find((record) => record.completedOn === null)
   if (!current) return person
   return saveFeedback(
-    changeStage(person, current.stageId, (record) => ({ ...record, completedOn: today })), current.stageId, feedback,
+    changeStage(person, current.stageId, (record) => ({ ...record, completedOn: today, test: { ...test, mistakes: test.mistakes.trim() } })), current.stageId, feedback,
   )
 }
 

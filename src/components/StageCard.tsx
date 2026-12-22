@@ -1,7 +1,8 @@
 import { useId, useRef, useState } from 'react'
 import { formatDate, formatDays, plural } from '../data/dates'
-import type { Feedback } from '../data/newcomers'
+import type { Feedback, TestResult } from '../data/newcomers'
 import type { PlanItem } from '../data/plans'
+import { hasTestGaps } from '../data/progress'
 import type { StageState, StageView } from '../data/progress'
 import FeedbackForm from './FeedbackForm'
 import Icon from './Icon'
@@ -13,7 +14,15 @@ function StageSummary({ stage, number }: { stage: StageView; number: number }) {
   return (
     <>
       <span className="stage__marker">{state === 'completed' && <Icon name="check" size={16} />}</span>
-      <span className="stage__title">{number}. {stage.title}</span>
+      <span className="stage__title">
+        {number}. {stage.title}
+        {state === 'completed' && record.test && (
+          <span className="stage__test">
+            Тест {record.test.correct} з {record.test.total}
+            {hasTestGaps(stage) && <> · <span className="delay-text">є прогалини</span></>}
+          </span>
+        )}
+      </span>
       <span className="stage__state">
         {state !== 'current' && <span className="sr-only">{stateLabels[state]}, </span>}
         {state === 'completed' && record.completedOn && formatDate(record.completedOn)}
@@ -42,7 +51,7 @@ export default function StageCard({ stage, number, open, canUndo, onToggle, onTo
   canUndo: boolean
   onToggle: () => void
   onToggleItem: (itemId: string) => void
-  onComplete: (feedback: Feedback) => void
+  onComplete: (feedback: Feedback, test: TestResult) => void
   onUndo: () => void
   onFeedback: (feedback: Feedback) => void
 }) {
@@ -52,6 +61,7 @@ export default function StageCard({ stage, number, open, canUndo, onToggle, onTo
   const { state, record, items } = stage
   const [shownState, setShownState] = useState(state)
   const { clear, unclear } = record.feedback
+  const mistakes = state === 'completed' && record.test ? record.test.mistakes : ''
   const left = items.length - record.doneItems.length
 
   // Етап завершили або повернули в роботу: незбережена форма більше не потрібна.
@@ -66,8 +76,8 @@ export default function StageCard({ stage, number, open, canUndo, onToggle, onTo
     header.current?.focus()
   }
 
-  function submit(feedback: Feedback) {
-    if (state === 'current') return onComplete(feedback)
+  function submit(feedback: Feedback, test: TestResult | null) {
+    if (test) return onComplete(feedback, test)
     onFeedback(feedback)
     closeForm()
   }
@@ -103,14 +113,18 @@ export default function StageCard({ stage, number, open, canUndo, onToggle, onTo
           {group('Процеси', 'process')}
           {group('Документи', 'document')}
 
-          {!editing && (clear || unclear) && (
+          {!editing && state !== 'completed' && (
+            <p className="stage__test">Наприкінці тест, прохідний бал {stage.test.passing} з {stage.test.total}</p>
+          )}
+          {!editing && (mistakes || clear || unclear) && (
             <dl className="feedback">
+              {mistakes && <div><dt>Теми з помилками в тесті</dt><dd>{mistakes}</dd></div>}
               {clear && <div><dt>Стало зрозуміло</dt><dd>{clear}</dd></div>}
               {unclear && <div><dt>Лишилося незрозумілим</dt><dd>{unclear}</dd></div>}
             </dl>
           )}
           {editing && (
-            <FeedbackForm initial={record.feedback}
+            <FeedbackForm initial={record.feedback} initialTest={record.test} testTotal={state === 'current' ? stage.test.total : undefined}
               submitLabel={state === 'current' ? 'Завершити етап' : 'Зберегти'}
               note={state === 'current' && left > 0 ? `Не відмічено ${plural(left, 'пункт', 'пункти', 'пунктів')}. Етап усе одно можна завершити.` : undefined}
               onSubmit={submit} onCancel={closeForm} />

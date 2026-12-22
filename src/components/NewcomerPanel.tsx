@@ -98,7 +98,7 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
               <StageCard key={stage.id} stage={stage} number={index + 1} canUndo={stage === view.lastCompleted}
                 open={openIds.includes(stage.id)} onToggle={() => toggleStage(stage.id)}
                 onToggleItem={(itemId) => onChange((value) => toggleItem(value, stage.id, itemId))}
-                onComplete={(feedback) => onChange((value) => completeStage(value, feedback, today))}
+                onComplete={(feedback, test) => onChange((value) => completeStage(value, feedback, test, today))}
                 onUndo={() => onChange(undoCompletion)}
                 onFeedback={(feedback) => onChange((value) => saveFeedback(value, stage.id, feedback))} />
             ))}

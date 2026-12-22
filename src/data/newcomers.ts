@@ -3,6 +3,9 @@ import type { PositionId } from './plans'
 
 export type Feedback = { clear: string; unclear: string }
 
+/** Результат тесту: теми з помилками записані вільним текстом. */
+export type TestResult = { correct: number; total: number; mistakes: string }
+
 export type StageRecord = {
   /** Відповідає id етапу в плані позиції, порядок той самий. */
   stageId: string
@@ -10,6 +13,8 @@ export type StageRecord = {
   completedOn: string | null
   doneItems: string[]
   feedback: Feedback
+  /** null, доки етап не завершено. У записах, збережених раніше, результату теж немає. */
+  test: TestResult | null
 }
 
 /** Зберігаємо лише факти. Фініш, прогрес, затримку й статус рахує progress.ts. */
@@ -24,8 +29,10 @@ export type Newcomer = {
 const noFeedback: Feedback = { clear: '', unclear: '' }
 
 function stage(stageId: string, responsible: string, facts: Partial<StageRecord> = {}): StageRecord {
-  return { stageId, responsible, completedOn: null, doneItems: [], feedback: noFeedback, ...facts }
+  return { stageId, responsible, completedOn: null, doneItems: [], feedback: noFeedback, test: null, ...facts }
 }
+
+const result = (correct: number, mistakes = ''): TestResult => ({ correct, total: 10, mistakes })
 
 const companyItems = ['team', 'access', 'handbook', 'security', 'time-off']
 
@@ -46,11 +53,12 @@ export function createDemoNewcomers(today: string): Newcomer[] {
       id: 'andrii-lysenko', name: 'Андрій Лисенко', position: 'frontend', startDate: day(-13),
       stages: [
         stage('company', 'Ірина Мельник', {
-          completedOn: day(-9), doneItems: companyItems,
+          completedOn: day(-9), doneItems: companyItems, test: result(9, 'Порядок відпусток'),
           feedback: { clear: 'Структура команд і до кого з чим звертатися.', unclear: '' },
         }),
         stage('setup', 'Тарас Бондар', {
           completedOn: day(-3), doneItems: ['local-run', 'code-tour', 'code-style', 'git-flow'],
+          test: result(8, 'Правила роботи з гілками'),
         }),
         stage('first-tasks', 'Тарас Бондар', { doneItems: ['small-fix'] }),
         stage('feature', 'Вікторія Гончар'),
@@ -59,9 +67,10 @@ export function createDemoNewcomers(today: string): Newcomer[] {
     {
       id: 'denys-kravets', name: 'Денис Кравець', position: 'designer', startDate: day(-22),
       stages: [
-        stage('company', 'Ірина Мельник', { completedOn: day(-18), doneItems: companyItems }),
+        stage('company', 'Ірина Мельник', { completedOn: day(-18), doneItems: companyItems, test: result(8, 'Інформаційна безпека') }),
         stage('users', 'Олена Шевчук', {
           completedOn: day(-11), doneItems: ['interviews', 'ui-audit', 'design-system', 'personas'],
+          test: result(5, 'Коли створювати новий компонент, варіанти наявних компонентів'),
           feedback: {
             clear: 'Хто наші користувачі та з чого складається дизайн-система.',
             unclear: 'Коли можна створювати новий компонент, а коли треба брати наявний.',
@@ -83,16 +92,19 @@ export function createDemoNewcomers(today: string): Newcomer[] {
     {
       id: 'yuliia-romaniuk', name: 'Юлія Романюк', position: 'support', startDate: day(-24),
       stages: [
-        stage('company', 'Ірина Мельник', { completedOn: day(-20), doneItems: companyItems }),
+        stage('company', 'Ірина Мельник', { completedOn: day(-20), doneItems: companyItems, test: result(10) }),
         stage('tools', 'Марко Ткач', {
           completedOn: day(-14), doneItems: ['ticket-tour', 'top-questions', 'tone'],
+          test: result(8, 'Стиль спілкування з клієнтами'),
           feedback: { clear: 'Як працює система звернень.', unclear: '' },
         }),
         stage('answers', 'Марко Ткач', {
           completedOn: day(-9), doneItems: ['drafts', 'escalation', 'escalation-guide'],
+          test: result(7, 'Правила ескалації'),
         }),
         stage('shift', 'Лілія Кравчук', {
           completedOn: day(-4), doneItems: ['own-shift', 'shift-review', 'shift-handover'],
+          test: result(9, 'Передача зміни'),
           feedback: { clear: 'Можу вести зміну самостійно й знаю, коли кликати на допомогу.', unclear: '' },
         }),
       ],

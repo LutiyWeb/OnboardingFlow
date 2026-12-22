@@ -10,7 +10,12 @@ export default function NewcomerName({ person, view, onOpen }: NewcomerRowData &
     <>
       <div>
         <button type="button" className="row-link" aria-haspopup="dialog" onClick={onOpen}>{person.name}</button>
-        {view.gaps.length > 0 && (
+        {view.weak.length > 0 ? (
+          <span className="gap-icon gap-icon--weak" onClick={onOpen}
+            title={view.weak.map((stage) => `${stage.title}: тест ${stage.record.test.correct} з ${stage.record.test.total}`).join('\n')}>
+            <Icon name="question" size={16} /><span className="gap-icon__text">є прогалини</span>
+          </span>
+        ) : view.gaps.length > 0 && (
           <span className="gap-icon" title="Є незрозуміле" onClick={onOpen}>
             <Icon name="question" size={16} /><span className="sr-only">Є незрозуміле</span>
           </span>

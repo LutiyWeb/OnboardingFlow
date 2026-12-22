@@ -1,14 +1,18 @@
 export type PlanItem = { id: string; kind: 'process' | 'document'; title: string }
-export type StageTemplate = { id: string; title: string; days: number; items: PlanItem[] }
+/** Тест наприкінці етапу. */
+export type StageTest = { total: number; passing: number }
+export type StageTemplate = { id: string; title: string; days: number; test: StageTest; items: PlanItem[] }
 export type PositionId = 'qa' | 'frontend' | 'designer' | 'sales' | 'support'
 export type PositionPlan = { title: string; stages: StageTemplate[] }
 
 const process = (id: string, title: string): PlanItem => ({ id, kind: 'process', title })
 const document = (id: string, title: string): PlanItem => ({ id, kind: 'document', title })
 
+const stageTest: StageTest = { total: 10, passing: 7 }
+
 /** Перший етап однаковий для всіх позицій. */
 const companyStage: StageTemplate = {
-  id: 'company', title: 'Знайомство з компанією', days: 5,
+  id: 'company', title: 'Знайомство з компанією', days: 5, test: stageTest,
   items: [
     process('team', 'Зустріч із командою та керівником'),
     process('access', 'Доступи до пошти, чату й календаря'),
@@ -25,7 +29,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
     stages: [
       companyStage,
       {
-        id: 'product', title: 'Продукт і процес тестування', days: 7,
+        id: 'product', title: 'Продукт і процес тестування', days: 7, test: stageTest,
         items: [
           process('user-paths', 'Пройти основні сценарії як користувач'),
           process('bug-flow', 'Шлях бага від знахідки до закриття'),
@@ -34,7 +38,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
         ],
       },
       {
-        id: 'manual', title: 'Ручне тестування з наставником', days: 9,
+        id: 'manual', title: 'Ручне тестування з наставником', days: 9, test: stageTest,
         items: [
           process('regression', 'Регресія одного модуля в парі'),
           process('first-bugs', 'Перші самостійні баг-репорти'),
@@ -42,7 +46,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
         ],
       },
       {
-        id: 'release', title: 'Самостійна перевірка релізу', days: 9,
+        id: 'release', title: 'Самостійна перевірка релізу', days: 9, test: stageTest,
         items: [
           process('test-plan', 'Скласти тест-план для задачі'),
           process('release-check', 'Перевірити реліз і дати висновок'),
@@ -56,7 +60,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
     stages: [
       companyStage,
       {
-        id: 'setup', title: 'Середовище та кодова база', days: 6,
+        id: 'setup', title: 'Середовище та кодова база', days: 6, test: stageTest,
         items: [
           process('local-run', 'Запустити проєкт локально'),
           process('code-tour', 'Огляд архітектури з техлідом'),
@@ -65,7 +69,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
         ],
       },
       {
-        id: 'first-tasks', title: 'Перші задачі з код-рев’ю', days: 9,
+        id: 'first-tasks', title: 'Перші задачі з код-рев’ю', days: 9, test: stageTest,
         items: [
           process('small-fix', 'Виправити невеликий дефект'),
           process('review', 'Пройти код-рев’ю'),
@@ -75,7 +79,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
         ],
       },
       {
-        id: 'feature', title: 'Власна функція до релізу', days: 10,
+        id: 'feature', title: 'Власна функція до релізу', days: 10, test: stageTest,
         items: [
           process('estimate', 'Оцінити й розбити задачу'),
           process('deliver', 'Довести функцію до релізу'),
@@ -89,7 +93,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
     stages: [
       companyStage,
       {
-        id: 'users', title: 'Користувачі та дизайн-система', days: 7,
+        id: 'users', title: 'Користувачі та дизайн-система', days: 7, test: stageTest,
         items: [
           process('interviews', 'Прослухати три інтерв’ю з клієнтами'),
           process('ui-audit', 'Огляд продукту з дизайн-лідом'),
@@ -98,7 +102,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
         ],
       },
       {
-        id: 'mockups', title: 'Макети з дизайн-рев’ю', days: 8,
+        id: 'mockups', title: 'Макети з дизайн-рев’ю', days: 8, test: stageTest,
         items: [
           process('screen', 'Оновити один наявний екран'),
           process('design-review', 'Показати макет на дизайн-рев’ю'),
@@ -107,7 +111,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
         ],
       },
       {
-        id: 'own-flow', title: 'Самостійний сценарій', days: 10,
+        id: 'own-flow', title: 'Самостійний сценарій', days: 10, test: stageTest,
         items: [
           process('prototype', 'Зробити прототип сценарію'),
           process('usability', 'Перевірити його на користувачах'),
@@ -121,7 +125,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
     stages: [
       companyStage,
       {
-        id: 'product', title: 'Продукт і клієнти', days: 8,
+        id: 'product', title: 'Продукт і клієнти', days: 8, test: stageTest,
         items: [
           process('demo', 'Провести демо продукту для колеги'),
           process('listen-calls', 'Прослухати п’ять дзвінків команди'),
@@ -130,7 +134,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
         ],
       },
       {
-        id: 'paired-calls', title: 'Дзвінки разом із наставником', days: 12,
+        id: 'paired-calls', title: 'Дзвінки разом із наставником', days: 12, test: stageTest,
         items: [
           process('joint-calls', 'П’ять спільних дзвінків'),
           process('objections', 'Розбір заперечень'),
@@ -139,7 +143,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
         ],
       },
       {
-        id: 'own-clients', title: 'Власні клієнти', days: 20,
+        id: 'own-clients', title: 'Власні клієнти', days: 20, test: stageTest,
         items: [
           process('own-meetings', 'Провести перші самостійні зустрічі'),
           process('forecast', 'Скласти прогноз продажів'),
@@ -153,7 +157,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
     stages: [
       companyStage,
       {
-        id: 'tools', title: 'Продукт і система звернень', days: 5,
+        id: 'tools', title: 'Продукт і система звернень', days: 5, test: stageTest,
         items: [
           process('ticket-tour', 'Огляд системи звернень'),
           process('top-questions', 'Розібрати десять типових питань'),
@@ -161,7 +165,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
         ],
       },
       {
-        id: 'answers', title: 'Відповіді з перевіркою', days: 6,
+        id: 'answers', title: 'Відповіді з перевіркою', days: 6, test: stageTest,
         items: [
           process('drafts', 'Підготувати відповіді на звернення'),
           process('escalation', 'Передати складне звернення далі'),
@@ -169,7 +173,7 @@ export const positionPlans: Record<PositionId, PositionPlan> = {
         ],
       },
       {
-        id: 'shift', title: 'Самостійна зміна', days: 5,
+        id: 'shift', title: 'Самостійна зміна', days: 5, test: stageTest,
         items: [
           process('own-shift', 'Відпрацювати зміну без підказок'),
           process('shift-review', 'Розібрати зміну з керівником'),

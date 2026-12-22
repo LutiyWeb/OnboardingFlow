@@ -9,6 +9,12 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function isTestResult(value: unknown) {
+  return isObject(value) && Number.isInteger(value.correct) && Number.isInteger(value.total) &&
+    (value.correct as number) >= 0 && (value.correct as number) <= (value.total as number) &&
+    typeof value.mistakes === 'string'
+}
+
 function isStageRecord(value: unknown, template: StageTemplate): value is StageRecord {
   if (!isObject(value) || !isObject(value.feedback) || !Array.isArray(value.doneItems)) return false
   const { doneItems, feedback } = value
@@ -16,7 +22,8 @@ function isStageRecord(value: unknown, template: StageTemplate): value is StageR
     (value.completedOn === null || isDate(value.completedOn)) &&
     new Set(doneItems).size === doneItems.length &&
     doneItems.every((id) => template.items.some((item) => item.id === id)) &&
-    typeof feedback.clear === 'string' && typeof feedback.unclear === 'string'
+    typeof feedback.clear === 'string' && typeof feedback.unclear === 'string' &&
+    (value.test === null || isTestResult(value.test))
 }
 
 function isNewcomer(value: unknown): value is Newcomer {
@@ -36,12 +43,20 @@ function isNewcomer(value: unknown): value is Newcomer {
   return true
 }
 
+/** У записах, збережених до появи тестів, результату немає: такі етапи показуємо без нього. */
+function addMissingTests(value: unknown) {
+  if (!Array.isArray(value)) return value
+  return value.map((person: unknown) => isObject(person) && Array.isArray(person.stages)
+    ? { ...person, stages: person.stages.map((record: unknown) => isObject(record) ? { test: null, ...record } : record) }
+    : person)
+}
+
 /** null — змін ще не було, 'broken' — дані є, але прочитати їх не можна. */
 export function readNewcomers(): Newcomer[] | null | 'broken' {
   try {
     const raw = localStorage.getItem(storageKey)
     if (raw === null) return null
-    const value: unknown = JSON.parse(raw)
+    const value: unknown = addMissingTests(JSON.parse(raw))
     const valid = Array.isArray(value) && value.length > 0 && value.every(isNewcomer) &&
       new Set(value.map((person) => person.id)).size === value.length
     return valid ? value : 'broken'
