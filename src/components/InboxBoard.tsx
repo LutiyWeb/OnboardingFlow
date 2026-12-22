@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
-import { defaultDropAnimationSideEffects, DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
-import type { CollisionDetection, DragEndEvent, DropAnimation } from '@dnd-kit/core'
+import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
+import type { CollisionDetection, DragEndEvent } from '@dnd-kit/core'
 import type { InboxCard, InboxDecision } from '../data/inbox'
 import { useInbox } from '../data/useInbox'
 import InboxTile from './InboxTile'
@@ -36,12 +36,6 @@ const targetColumn: CollisionDetection = ({ pointerCoordinates: point, collision
   return column ? [{ id: column.id }] : []
 }
 
-const dropAnimation: DropAnimation = {
-  duration: 220,
-  easing: 'cubic-bezier(.2, 0, 0, 1)',
-  sideEffects: defaultDropAnimationSideEffects({ className: { active: 'is-dragging' } }),
-}
-
 // Перетягування лише доповнює кнопки, тому для скринрідера зайвих підказок немає.
 const silent = () => undefined
 const accessibility = {
@@ -64,6 +58,7 @@ export default function InboxBoard({ cardId, onOpen, onOpenCard }: {
   const canDrag = useSyncExternalStore(watchCanDrag, () => canDragQuery.matches)
   const sensors = useSensors(useSensor(CardSensor, { activationConstraint: { distance: 6 } }))
   const [draggedId, setDraggedId] = useState<string | null>(null)
+  const [landedId, setLandedId] = useState<string | null>(null)
   const [resolvingIds, setResolvingIds] = useState<string[]>([])
 
   const columns: { id: ColumnId; title: string; empty: string; items: Item[] }[] = [
@@ -81,6 +76,7 @@ export default function InboxBoard({ cardId, onOpen, onOpenCard }: {
     const from = columns.find(({ items }) => items.some(({ card }) => card.id === active.id))
     const card = from?.items.find((item) => item.card.id === active.id)?.card
     if (!from || !card || !over || over.id === from.id) return
+    setLandedId(card.id)
     if (over.id === 'new') return release(card)
     if (from.id === 'new') take(card)
     // Без тексту рішення картка лишається в роботі, тому відкриваємо на ній форму.
@@ -89,7 +85,7 @@ export default function InboxBoard({ cardId, onOpen, onOpenCard }: {
 
   return (
     <DndContext sensors={sensors} collisionDetection={targetColumn} accessibility={accessibility}
-      onDragStart={({ active }) => setDraggedId(String(active.id))} onDragEnd={drop} onDragCancel={() => setDraggedId(null)}>
+      onDragStart={({ active }) => { setDraggedId(String(active.id)); setLandedId(null) }} onDragEnd={drop} onDragCancel={() => setDraggedId(null)}>
       <div className="board">
         {columns.map(({ id, title, empty, items }) => (
           <Column key={id} id={id} title={title} count={items.length} isSource={items.some(({ card }) => card.id === draggedId)}>
@@ -98,7 +94,7 @@ export default function InboxBoard({ cardId, onOpen, onOpenCard }: {
                 {items.map(({ card, decision }) => {
                   const resolving = resolvingIds.includes(card.id)
                   return (
-                    <DraggableTile key={card.id} card={card} decision={decision} focused={card.id === cardId} onOpen={onOpen} onOpenCard={onOpenCard}
+                    <DraggableTile key={card.id} card={card} decision={decision} focused={card.id === cardId} landed={card.id === landedId} onOpen={onOpen} onOpenCard={onOpenCard}
                       canDrag={canDrag && id !== 'done' && !resolving}
                       resolving={resolving} onResolvingChange={(open) => setResolving(card.id, open)} />
                   )
@@ -108,8 +104,8 @@ export default function InboxBoard({ cardId, onOpen, onOpenCard }: {
           </Column>
         ))}
       </div>
-      <DragOverlay wrapperElement="ul"
-        dropAnimation={matchMedia('(prefers-reduced-motion: reduce)').matches ? null : dropAnimation}>
+      {/* Вбудована анімація прокручує сторінку до картки, якщо її нове місце поза екраном, тому рух замінює спалах. */}
+      <DragOverlay wrapperElement="ul" dropAnimation={null}>
         {dragged && <InboxTile card={dragged.card} decision={dragged.decision} lifted onOpen={onOpen} onOpenCard={onOpenCard} />}
       </DragOverlay>
     </DndContext>

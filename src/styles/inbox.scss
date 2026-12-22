@@ -31,6 +31,7 @@
   // Картка, яку відкрили з повідомлення: тінь і короткий спалах тла замість рамки.
   &.is-focused { box-shadow: var(--shadow-raised); animation: tile-arrive calc(var(--duration-base) * 6) var(--ease-out); }
 }
+.tile.is-landed { animation: tile-arrive calc(var(--duration-base) * 4) var(--ease-out); }
 .tile.is-draggable { cursor: grab; }
 // Місце, звідки взяли картку: заливка поверх, щоб вміст і фокус лишалися на місці.
 .tile.is-dragging {
