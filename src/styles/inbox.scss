@@ -25,7 +25,7 @@
   background: var(--primary-surface);
   box-shadow: var(--tile-shadow);
   overflow-wrap: anywhere;
-  > .button { margin-top: 12px; }
+  > .button { width: 100%; margin-top: 12px; }
   &.is-focused { outline: 2px solid var(--brand); outline-offset: 2px; }
 }
 .button--soft { background: var(--secondary-light); &:hover { background: var(--secondary-track); } }
@@ -71,7 +71,13 @@
   }
   &.is-late input { font-weight: 500; }
 }
-.tile__form { display: grid; gap: 12px; width: 100%; margin-top: 12px; }
+.tile__form {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+  .button { flex: 1 1 0; }
+}
 
 ::view-transition-group(*) { animation-duration: var(--duration-base); animation-timing-function: var(--ease-out); }
 
