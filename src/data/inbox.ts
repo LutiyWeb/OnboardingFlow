@@ -90,6 +90,11 @@ export function takeCard(state: InboxState, card: InboxCard, dueOn: string): Inb
   return { ...state, decisions: [...withoutCard(state, card.id), { card, state: 'working', dueOn }] }
 }
 
+/** Повертає картку до нових: рішення про неї знімається. */
+export function releaseCard(state: InboxState, card: InboxCard): InboxState {
+  return { ...state, decisions: withoutCard(state, card.id) }
+}
+
 export function resolveCard(state: InboxState, card: InboxCard, resolution: string, doneOn: string): InboxState {
   return { ...state, decisions: [{ card, state: 'done', doneOn, resolution }, ...withoutCard(state, card.id)] }
 }

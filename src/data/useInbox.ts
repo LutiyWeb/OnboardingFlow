@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import { addDays, todayDate } from './dates'
-import { createDemoInbox, newCards, readInbox, resolveCard, takeCard, writeInbox } from './inbox'
+import { createDemoInbox, newCards, readInbox, releaseCard, resolveCard, takeCard, writeInbox } from './inbox'
 import type { InboxCard, InboxDecision, InboxState } from './inbox'
 import type { Newcomer } from './newcomers'
 
@@ -23,6 +23,7 @@ export function useInboxState(newcomers: Newcomer[]) {
     done: state.decisions.filter((item): item is Extract<InboxDecision, { state: 'done' }> => item.state === 'done'),
     /** Беремо на себе з терміном до завтра, дату можна змінити на картці. */
     take: (card: InboxCard, dueOn = addDays(today, 1)) => change(takeCard(state, card, dueOn)),
+    release: (card: InboxCard) => change(releaseCard(state, card)),
     resolve: (card: InboxCard, resolution: string) => change(resolveCard(state, card, resolution.trim(), today)),
   }
 }

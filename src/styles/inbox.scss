@@ -8,6 +8,8 @@
   padding: 12px;
   border-radius: 8px;
   background: var(--secondary-light);
+  transition: background-color var(--duration-fast) var(--ease-out);
+  &.is-target { background: var(--secondary-track); }
   h2 { padding: 0 4px 12px; font-size: 13px; }
   h2 span { color: var(--text-secondary); font-weight: 400; font-variant-numeric: tabular-nums; }
   ul { display: grid; gap: 12px; }
@@ -25,9 +27,20 @@
   background: var(--primary-surface);
   box-shadow: var(--tile-shadow);
   overflow-wrap: anywhere;
+  // Після перетягування картка з'являється одразу, рух уже показала її копія під курсором.
+  transition-duration: 0s;
   > .button { width: 100%; margin-top: 12px; }
   &.is-focused { outline: 2px solid var(--brand); outline-offset: 2px; }
 }
+.tile.is-draggable { cursor: grab; .tile__due { cursor: default; } }
+// Місце, звідки взяли картку: заливка поверх, щоб вміст і фокус лишалися на місці.
+.tile.is-dragging {
+  position: relative;
+  box-shadow: none;
+  &::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--secondary-track); }
+}
+.tile.is-lifted { height: 100%; box-shadow: var(--shadow-raised); }
+html:has(.tile.is-lifted) * { cursor: grabbing; }
 .button--soft { background: var(--secondary-light); &:hover { background: var(--secondary-track); } }
 .tile__meta {
   display: flex;

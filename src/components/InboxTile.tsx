@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import type { CSSProperties, FormEvent } from 'react'
+import type { CSSProperties, FormEvent, Ref } from 'react'
 import { flushSync } from 'react-dom'
+import type { DraggableSyntheticListeners } from '@dnd-kit/core'
 import { formatDate, todayDate } from '../data/dates'
 import { waitText } from '../data/inbox'
 import type { InboxCard, InboxDecision } from '../data/inbox'
@@ -15,22 +15,32 @@ function move(change: () => void) {
   document.startViewTransition(() => flushSync(change))
 }
 
-export default function InboxTile({ card, decision, focused = false, onOpen }: {
-  card: InboxCard; decision?: InboxDecision; focused?: boolean; onOpen: (newcomerId: string) => void
+export default function InboxTile({ card, decision, focused = false, resolving = false, lifted = false, drag, onOpen, onResolvingChange }: {
+  card: InboxCard
+  decision?: InboxDecision
+  focused?: boolean
+  /** Відкрито форму «Що вирішили». */
+  resolving?: boolean
+  /** Копія картки під курсором під час перетягування. */
+  lifted?: boolean
+  drag?: { ref: Ref<HTMLLIElement>; enabled: boolean; active: boolean; listeners: DraggableSyntheticListeners }
+  onOpen: (newcomerId: string) => void
+  onResolvingChange?: (open: boolean) => void
 }) {
   const { take, resolve } = useInbox()
-  const [resolving, setResolving] = useState(false)
   const today = todayDate()
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const text = String(new FormData(event.currentTarget).get('resolution')).trim()
-    if (text) move(() => resolve(card, text))
+    if (text) move(() => { resolve(card, text); onResolvingChange?.(false) })
   }
 
   return (
-    <li className={'tile' + (focused ? ' is-focused' : '')} id={card.id}
-      style={{ viewTransitionName: `tile-${card.id.replaceAll(/[^\w-]/g, '-')}` } as CSSProperties}>
+    <li ref={drag?.ref} {...drag?.listeners} id={lifted ? undefined : card.id} inert={lifted}
+      className={'tile' + (focused ? ' is-focused' : '') + (lifted ? ' is-lifted' : '') +
+        (drag?.enabled ? ' is-draggable' : '') + (drag?.active ? ' is-dragging' : '')}
+      style={lifted ? undefined : { viewTransitionName: `tile-${card.id.replaceAll(/[^\w-]/g, '-')}` } as CSSProperties}>
       <div className="tile__meta">
         <span className={card.kind === 'delay' ? 'delay-text' : undefined}>{kinds[card.kind]}</span>
         <span>{decision?.state === 'done' ? formatDate(decision.doneOn) : waitText(card, today)}</span>
@@ -56,10 +66,10 @@ export default function InboxTile({ card, decision, focused = false, onOpen }: {
               </label>
               <div className="actions">
                 <button type="submit" className="button button--primary">Зберегти</button>
-                <button type="button" className="button button--outline" onClick={() => setResolving(false)}>Скасувати</button>
+                <button type="button" className="button button--outline" onClick={() => onResolvingChange?.(false)}>Скасувати</button>
               </div>
             </form>
-          ) : <button type="button" className="button button--primary" onClick={() => setResolving(true)}>Вирішити</button>}
+          ) : <button type="button" className="button button--primary" onClick={() => onResolvingChange?.(true)}>Вирішити</button>}
         </>
       )}
     </li>
