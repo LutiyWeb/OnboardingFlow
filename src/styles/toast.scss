@@ -1,0 +1,39 @@
+.toasts {
+  position: fixed;
+  z-index: 10;
+  right: 24px;
+  bottom: 24px;
+  width: 360px;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 8px;
+  background: var(--primary-surface);
+  box-shadow: var(--shadow-raised);
+  pointer-events: auto;
+  animation: toast-in var(--duration-base) var(--ease-out);
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+  > svg { margin-top: 8px; color: var(--text-secondary); }
+  &.is-leaving { opacity: 0; transform: translateY(8px); }
+}
+.toast--success > svg { color: var(--accent); }
+.toast--error > svg { color: var(--alarm); }
+.toast__content { flex: 1; min-width: 0; padding-block: 8px; overflow-wrap: anywhere; }
+.toast__title { font-weight: 500; }
+.toast__text { color: var(--text-secondary); font-size: 13px; }
+.toast__action { margin-top: 4px; border: 0; background: none; color: var(--accent); font-weight: 500; }
+
+// Останні кнопки панелі можна прокрутити вище за повідомлення.
+.panel:has(.toast) .panel__body { padding-bottom: 120px; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@media (max-width: 480px) {
+  .toasts { right: 16px; bottom: 16px; left: 16px; width: auto; }
+}

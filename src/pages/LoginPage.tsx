@@ -1,17 +1,28 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import Brand from '../components/Brand'
 import { demoUser, signIn } from '../session'
+import { useToast } from '../toast'
 
 export default function LoginPage({ onEnter }: { onEnter: () => void }) {
   const [email, setEmail] = useState(demoUser.email)
   const [password, setPassword] = useState(demoUser.password)
-  const [error, setError] = useState('')
+  const [invalid, setInvalid] = useState(false)
+  const passwordField = useRef<HTMLInputElement>(null)
+  const errorToast = useRef<number | null>(null)
+  const toast = useToast()
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (signIn(email, password)) onEnter()
-    else setError('Неправильний email або пароль.')
+    if (errorToast.current !== null) toast.dismiss(errorToast.current)
+    if (signIn(email, password)) {
+      toast.show({ type: 'success', title: 'Вхід виконано' })
+      onEnter()
+      return
+    }
+    errorToast.current = toast.show({ type: 'error', title: 'Не вдалося увійти', text: 'Перевірте email і пароль' })
+    setInvalid(true)
+    passwordField.current?.focus()
   }
 
   return (
@@ -23,14 +34,13 @@ export default function LoginPage({ onEnter }: { onEnter: () => void }) {
           <p>Демо-дані вже заповнено.</p>
           <form className="auth__form" onSubmit={submit}>
             <label className="field">Email
-              <input type="email" value={email} required autoComplete="username"
-                onChange={(event) => { setEmail(event.target.value); setError('') }} />
+              <input type="email" value={email} required aria-invalid={invalid} autoComplete="username"
+                onChange={(event) => { setEmail(event.target.value); setInvalid(false) }} />
             </label>
             <label className="field">Пароль
-              <input type="password" value={password} required autoComplete="current-password"
-                onChange={(event) => { setPassword(event.target.value); setError('') }} />
+              <input type="password" ref={passwordField} value={password} required aria-invalid={invalid} autoComplete="current-password"
+                onChange={(event) => { setPassword(event.target.value); setInvalid(false) }} />
             </label>
-            {error && <p className="form-error" role="alert">{error}</p>}
             <button type="submit" className="button button--primary">Увійти</button>
           </form>
         </section>

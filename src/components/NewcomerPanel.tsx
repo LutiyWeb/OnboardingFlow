@@ -4,6 +4,7 @@ import type { Newcomer } from '../data/newcomers'
 import { positionPlans } from '../data/plans'
 import { completeStage, delayText, saveFeedback, statusLabels, toggleItem, undoCompletion } from '../data/progress'
 import type { NewcomerView } from '../data/progress'
+import { useToastsInside } from '../toast'
 import Icon from './Icon'
 import StageBar from './StageBar'
 import StageCard from './StageCard'
@@ -23,6 +24,7 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal()
   }, [])
+  useToastsInside(dialog)
 
   // Розкритий лише поточний етап. Коли він змінюється, набір розкритих починається заново.
   const currentId = current?.id
