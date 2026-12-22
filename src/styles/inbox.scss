@@ -26,7 +26,7 @@
   box-shadow: var(--tile-shadow);
   overflow-wrap: anywhere;
   > .button { margin-top: 12px; }
-  &.is-focused { outline: 2px solid var(--accent); outline-offset: 2px; }
+  &.is-focused { outline: 2px solid var(--brand); outline-offset: 2px; }
 }
 .button--soft { background: var(--secondary-light); &:hover { background: var(--secondary-track); } }
 .tile__meta {
@@ -48,7 +48,8 @@
 .tile__reason { color: var(--text-secondary); font-size: 13px; }
 .tile__resolution {
   margin-top: 8px;
-  span { display: block; color: var(--text-secondary); font-size: 13px; }
+  span { display: flex; align-items: center; gap: 4px; color: var(--text-secondary); font-size: 13px; }
+  svg { color: var(--success); }
 }
 .tile__due {
   display: flex;

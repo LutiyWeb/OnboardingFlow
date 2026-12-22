@@ -5,6 +5,7 @@ import { formatDate, todayDate } from '../data/dates'
 import { waitText } from '../data/inbox'
 import type { InboxCard, InboxDecision } from '../data/inbox'
 import { useInbox } from '../data/useInbox'
+import Icon from './Icon'
 
 const kinds: Record<InboxCard['kind'], string> = { delay: 'Затримка', request: 'Запит', test: 'Результат тесту' }
 
@@ -37,7 +38,7 @@ export default function InboxTile({ card, decision, focused = false, onOpen }: {
       <button type="button" className="tile__name" aria-haspopup="dialog" onClick={() => onOpen(card.newcomerId)}>{card.name}</button>
       <p>{card.text}</p>
       {decision?.state === 'done'
-        ? <p className="tile__resolution"><span>Рішення</span>{decision.resolution}</p>
+        ? <p className="tile__resolution"><span><Icon name="check" size={16} />Рішення</span>{decision.resolution}</p>
         : <p className="tile__reason">{card.reason}</p>}
       {!decision && (
         <button type="button" className="button button--soft" onClick={() => move(() => take(card))}>Взяти в роботу</button>
