@@ -11,7 +11,7 @@
 .list__row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(152px, 1fr) minmax(212px, 1.3fr) minmax(72px, 1.2fr) 144px 64px;
+  grid-template-columns: minmax(224px, 1fr) minmax(240px, 1.3fr) minmax(72px, 1.2fr) 144px 64px;
   align-items: center;
   column-gap: 16px;
   height: 56px;
@@ -39,7 +39,7 @@
 // Шкала стає під назвою етапу, щоб довгі назви не обрізались.
 @container (max-width: 860px) {
   .list__row {
-    grid-template-columns: minmax(144px, 1fr) minmax(0, 1.8fr) 144px 64px;
+    grid-template-columns: minmax(160px, 1fr) minmax(0, 1.8fr) 144px 64px;
     grid-template-areas: 'name stage left delay' 'name bar left delay';
     align-content: center;
     row-gap: 8px;
@@ -54,7 +54,7 @@
 @container (max-width: 860px) {
   .gap-icon__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-@container (max-width: 640px) {
+@container (max-width: 700px) {
   .list__row {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: 'name delay' 'name left' 'stage stage' 'bar bar';
