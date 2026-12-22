@@ -49,7 +49,7 @@
   // Кнопка з іменем накриває весь рядок, тому клікати можна будь-де.
   &::after { content: ''; position: absolute; inset: 0 -12px; border-radius: 8px; }
   &:focus-visible { outline: none; }
-  &:focus-visible::after { outline: 2px solid var(--brand); outline-offset: -2px; }
+  &:focus-visible::after { outline: 2px solid var(--text); outline-offset: -2px; }
 }
 
 .stuck { margin-top: 8px; }

@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { CSSProperties, FormEvent, Ref } from 'react'
 import { flushSync } from 'react-dom'
 import type { DraggableSyntheticListeners } from '@dnd-kit/core'
@@ -5,6 +6,7 @@ import { formatDate, todayDate } from '../data/dates'
 import { waitText } from '../data/inbox'
 import type { InboxCard, InboxDecision } from '../data/inbox'
 import { useInbox } from '../data/useInbox'
+import DateButton from './DateButton'
 import Icon from './Icon'
 
 const kinds: Record<InboxCard['kind'], string> = { delay: 'Затримка', request: 'Запит', test: 'Результат тесту' }
@@ -29,6 +31,7 @@ export default function InboxTile({ card, decision, focused = false, resolving =
 }) {
   const { take, resolve } = useInbox()
   const today = todayDate()
+  const dueId = useId()
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -55,10 +58,11 @@ export default function InboxTile({ card, decision, focused = false, resolving =
       )}
       {decision?.state === 'working' && (
         <>
-          <label className={'tile__due' + (decision.dueOn < today ? ' is-late' : '')}>Взяли ви, вирішити до
-            <input type="date" value={decision.dueOn} min={today} required
-              onChange={(event) => { if (event.target.value) take(card, event.target.value) }} />
-          </label>
+          <div className={'tile__due' + (decision.dueOn < today ? ' is-late' : '')}>
+            <span id={dueId}>Взяли ви, вирішити до</span>
+            <DateButton value={decision.dueOn} min={today} labelId={dueId}
+              onChange={(value) => { if (value) take(card, value) }} />
+          </div>
           {resolving ? (
             <form className="tile__form" onSubmit={submit}>
               <label className="field">Що вирішили

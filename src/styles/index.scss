@@ -26,7 +26,7 @@
   --secondary-track: #ece6d9;
   --hover: #f8f5ee;
 
-  /* 10% — в кожного кольору одна роль: brand — логотип і фокус, accent — головна дія, alarm — лише проблеми. */
+  /* 10% — в кожного кольору одна роль: brand — лише логотип, accent — головна дія, alarm — лише проблеми. */
   --brand: #ff4800;
   --accent: #1f1f1f;
   --accent-hover: #3a3a3a;
@@ -76,7 +76,8 @@ a, button, input, textarea, select, li {
 }
 h1 { font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.01em; }
 h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
-:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+// Кільце лише для клавіатури й завжди темне: кольорова рамка після кліку читається як помилка.
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
 .sr-only {
   position: absolute;
@@ -122,12 +123,47 @@ h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
   font-weight: 400;
   line-height: 20px;
   &[aria-invalid='true'] { border-color: var(--alarm); }
-  &:focus { border-color: var(--brand); outline: 1px solid var(--brand); outline-offset: 0; }
-  // Проміжок не дає помаранчевому фокусу злитися з червоною рамкою помилки.
-  &[aria-invalid='true']:focus { border-color: var(--alarm); outline-width: 2px; outline-offset: 2px; }
+  // Браузер показує фокус у текстовому полі й після кліку, тому це спокійна темна лінія.
+  &:focus { border-color: var(--text); outline: 1px solid var(--text); outline-offset: 0; }
+  &[aria-invalid='true']:focus { border-color: var(--alarm); outline-color: var(--alarm); }
 }
 .field textarea { resize: vertical; }
+// Дата: видно кнопку з українським текстом, поле під нею лише тримає календар на місці.
+.date-button {
+  position: relative;
+  display: inline-block;
+  button {
+    min-height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--text);
+    font-size: 13px;
+    text-decoration: underline var(--line-strong);
+    text-underline-offset: 4px;
+    &:hover { background: var(--hover); text-decoration-color: currentcolor; }
+  }
+  input[type='date'] { position: absolute; inset: 0; width: 100%; min-height: 0; height: 100%; opacity: 0; pointer-events: none; }
+  &.is-typing input[type='date'] { width: max-content; opacity: 1; pointer-events: auto; }
+}
+.date-button--field {
+  display: block;
+  button {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--primary-surface);
+    font-size: 14px;
+    text-align: left;
+    text-decoration: none;
+    &[aria-invalid='true'] { border-color: var(--alarm); }
+  }
+}
 .field .field__number { width: 80px; }
+// Порожнє місце праворуч від короткого поля не активує його.
+.field:has(.field__number) { justify-self: start; }
 .field__error { color: var(--alarm); font-weight: 400; }
 // Посилання й дії в тексті: колір тексту, підкреслення темнішає під курсором.
 .text-link {
@@ -155,7 +191,7 @@ h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
   white-space: nowrap;
   &::after { content: ''; position: absolute; z-index: 1; inset: 0; }
   &:focus-visible { outline: none; }
-  &:focus-visible::after { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 6px; }
+  &:focus-visible::after { outline: 2px solid var(--text); outline-offset: -2px; border-radius: 6px; }
 }
 .gap-icon { position: relative; z-index: 2; display: inline-flex; color: var(--text-secondary); cursor: pointer; }
 .gap-icon--weak { gap: 4px; align-items: center; color: var(--alarm); font-size: 13px; white-space: nowrap; }

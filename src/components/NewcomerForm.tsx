@@ -8,6 +8,7 @@ import { positionPlans } from '../data/plans'
 import type { PositionId } from '../data/plans'
 import { viewOf } from '../data/progress'
 import { useToastsInside } from '../toast'
+import DateButton from './DateButton'
 import Icon from './Icon'
 
 const positions = Object.keys(positionPlans) as PositionId[]
@@ -99,11 +100,11 @@ export default function NewcomerForm({ today, onAdd, onClose }: {
               </select>
               {errorText('position')}
             </label>
-            <label className="field">Дата старту
-              <input type="date" value={startDate} min={addDays(today, -365)} max={addDays(today, 365)} required
-                {...describe('startDate')} onChange={(event) => setStartDate(event.target.value)} />
+            <div className="field"><span id="new-start-label">Дата старту</span>
+              <DateButton className="date-button--field" value={startDate} min={addDays(today, -365)} max={addDays(today, 365)}
+                labelId="new-start-label" errorId={errorOf('startDate') ? 'new-startDate-error' : undefined} onChange={setStartDate} />
               {errorText('startDate')}
-            </label>
+            </div>
           </div>
 
           <section className="new-newcomer__plan" aria-labelledby="new-plan-title">

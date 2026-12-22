@@ -30,9 +30,10 @@
   // Після перетягування картка з'являється одразу, рух уже показала її копія під курсором.
   transition-duration: 0s;
   > .button { width: 100%; margin-top: 12px; }
-  &.is-focused { outline: 2px solid var(--brand); outline-offset: 2px; }
+  // Картка, яку відкрили з повідомлення: тінь і короткий спалах тла замість рамки.
+  &.is-focused { box-shadow: var(--shadow-raised); animation: tile-arrive calc(var(--duration-base) * 6) var(--ease-out); }
 }
-.tile.is-draggable { cursor: grab; .tile__due { cursor: default; } }
+.tile.is-draggable { cursor: grab; }
 // Місце, звідки взяли картку: заливка поверх, щоб вміст і фокус лишалися на місці.
 .tile.is-dragging {
   position: relative;
@@ -70,19 +71,9 @@ html:has(.tile.is-lifted) * { cursor: grabbing; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 8px;
   color: var(--text-secondary);
   font-size: 13px;
-  input {
-    min-height: 32px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    color: var(--text);
-    cursor: pointer;
-    &:hover { background: var(--hover); }
-  }
-  &.is-late input { color: var(--alarm); font-weight: 500; }
+  &.is-late .date-button button { color: var(--alarm); font-weight: 500; }
 }
 .tile__form {
   display: grid;
@@ -92,6 +83,7 @@ html:has(.tile.is-lifted) * { cursor: grabbing; }
   .button { flex: 1 1 0; }
 }
 
+@keyframes tile-arrive { from { background: var(--secondary-track); } }
 ::view-transition-group(*) { animation-duration: var(--duration-base); animation-timing-function: var(--ease-out); }
 
 @media (max-width: 900px) { .board { grid-template-columns: minmax(0, 1fr); } }

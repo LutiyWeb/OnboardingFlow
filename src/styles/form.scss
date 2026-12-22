@@ -17,9 +17,9 @@
   color: inherit;
   font: 400 14px/20px var(--font);
   cursor: pointer;
-  &:focus { border-color: var(--brand); outline: 1px solid var(--brand); }
+  &:focus-visible { border-color: var(--text); outline: 1px solid var(--text); outline-offset: 0; }
   &[aria-invalid='true'] { border-color: var(--alarm); }
-  &[aria-invalid='true']:focus { outline-width: 2px; outline-offset: 2px; }
+  &[aria-invalid='true']:focus-visible { outline-color: var(--alarm); }
 }
 .new-newcomer__pair {
   display: grid;
