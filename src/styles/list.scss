@@ -1,0 +1,63 @@
+.list { container-type: inline-size; overflow: hidden; }
+.list__group {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--secondary-light);
+  font-size: 13px;
+  span { color: var(--text-secondary); font-weight: 400; font-variant-numeric: tabular-nums; }
+}
+.list section + section .list__group { border-top: 1px solid var(--line); }
+.list__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(152px, 1fr) minmax(212px, 1.3fr) minmax(72px, 1.2fr) 144px 64px;
+  align-items: center;
+  column-gap: 16px;
+  height: 56px;
+  padding-inline: 16px;
+  border-top: 1px solid var(--line);
+  &:hover { background: var(--hover); }
+  &.is-open { background: var(--secondary-light); }
+  > * { min-width: 0; }
+}
+.list__name {
+  > div { display: flex; align-items: center; gap: 8px; }
+  p { overflow: hidden; color: var(--text-secondary); font-size: 13px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+}
+.list__stage {
+  display: flex;
+  white-space: pre;
+  span:first-child { overflow: hidden; text-overflow: ellipsis; }
+  span:last-child { flex: none; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+}
+.list__left { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.list__delay { text-align: right; }
+
+// Шкала стає під назвою етапу, щоб довгі назви не обрізались.
+@container (max-width: 860px) {
+  .list__row {
+    grid-template-columns: minmax(144px, 1fr) minmax(0, 1.8fr) 144px 64px;
+    grid-template-areas: 'name stage left delay' 'name bar left delay';
+    align-content: center;
+    row-gap: 8px;
+  }
+  .list__name { grid-area: name; }
+  .list__stage { grid-area: stage; line-height: 16px; }
+  .list__bar { grid-area: bar; }
+  .list__left { grid-area: left; }
+  .list__delay { grid-area: delay; }
+}
+@container (max-width: 640px) {
+  .list__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'name delay' 'name left' 'stage stage' 'bar bar';
+    align-content: center;
+    gap: 0 12px;
+    height: 104px;
+  }
+  .list__stage { margin-top: 8px; line-height: 20px; }
+  .list__bar { margin-top: 8px; }
+  .list__left { line-height: 16px; }
+  .list__delay { min-height: 20px; }
+}

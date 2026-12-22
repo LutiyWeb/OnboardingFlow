@@ -2,12 +2,11 @@ import { useEffect, useRef } from 'react'
 import { formatDate, formatDays } from '../data/dates'
 import type { Newcomer } from '../data/newcomers'
 import { positionPlans } from '../data/plans'
-import { completeStage, delayText, saveFeedback, toggleItem, undoCompletion } from '../data/progress'
+import { completeStage, delayText, saveFeedback, statusLabels, toggleItem, undoCompletion } from '../data/progress'
 import type { NewcomerView } from '../data/progress'
 import Icon from './Icon'
-import OnboardingTimeline from './OnboardingTimeline'
+import StageBar from './StageBar'
 import StageCard from './StageCard'
-import StatusBadge from './StatusBadge'
 
 export default function NewcomerPanel({ person, view, today, problem, onChange, onClose }: {
   person: Newcomer
@@ -41,15 +40,20 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
             <p>{positionPlans[person.position].title}</p>
           </div>
           <button type="button" className="icon-button" aria-label="Закрити" title="Закрити" onClick={close}>
-            <Icon name="close" size={18} />
+            <Icon name="close" size={16} />
           </button>
         </header>
         <div className="panel__body">
           {problem && <p className="notice" role="alert">{problem}</p>}
-          <div className="panel__status" role="status">
-            <StatusBadge status={view.status} />{view.delay > 0 && <span>{delayText(view)}</span>}
+          <p className={view.delay > 0 ? 'delay-text' : undefined} role="status">{delayText(view) || statusLabels[view.status]}</p>
+          <div>
+            <StageBar startDate={person.startDate} view={view} />
+            <div className="panel__caption" aria-hidden="true">
+              <span>{formatDate(person.startDate)}</span>
+              <span>Виконано {view.progress}%</span>
+              <span>{current && 'орієнтовно '}{formatDate(view.finishDate)}</span>
+            </div>
           </div>
-          <OnboardingTimeline startDate={person.startDate} view={view} />
           <dl className="facts">
             <div><dt>Старт</dt><dd>{formatDate(person.startDate)}</dd></div>
             <div><dt>{current ? 'Орієнтовний фініш' : 'Фініш'}</dt><dd>{formatDate(view.finishDate)}</dd></div>

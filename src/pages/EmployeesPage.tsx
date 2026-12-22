@@ -1,9 +1,8 @@
 import { useState } from 'react'
+import NewcomerList from '../components/NewcomerList'
 import NewcomerPanel from '../components/NewcomerPanel'
-import NewcomerRow from '../components/NewcomerRow'
-import { TimelineLegend } from '../components/OnboardingTimeline'
 import PageHeader from '../components/PageHeader'
-import { plural, todayDate } from '../data/dates'
+import { todayDate } from '../data/dates'
 import { compareByUrgency, viewOf } from '../data/progress'
 import { useNewcomers } from '../data/useNewcomers'
 
@@ -14,28 +13,16 @@ export default function EmployeesPage() {
   const rows = newcomers.map((person) => ({ person, view: viewOf(person, today) }))
     .sort((a, b) => compareByUrgency(a.view, b.view))
   const opened = rows.find(({ person }) => person.id === openId)
-  const delayed = rows.filter(({ view }) => view.status === 'delayed').length
-  const summary = `${plural(rows.length, 'новачок', 'новачки', 'новачків')}, ` +
-    (delayed ? `${plural(delayed, 'затримується', 'затримуються', 'затримуються')} на своєму етапі` : 'затримок немає')
 
   return (
     <>
-      <PageHeader title="Співробітники" subtitle={summary} />
+      <PageHeader title="Співробітники" />
       {problem && <p className="notice" role="alert">{problem}</p>}
-      <TimelineLegend />
-      <section className="surface newcomers" aria-label="Новачки на адаптації">
-        <div className="newcomers__head" aria-hidden="true">
-          <span>Новачок</span><span>Поточний етап</span><span>Адаптація</span><span>Відповідальний</span><span>Статус</span>
-        </div>
-        <ul>
-          {rows.map(({ person, view }) => (
-            <NewcomerRow person={person} view={view} key={person.id} onOpen={() => setOpenId(person.id)} />
-          ))}
-        </ul>
-      </section>
+      <NewcomerList rows={rows} today={today} openId={openId} onOpen={setOpenId} />
       {opened && (
         <NewcomerPanel key={opened.person.id} person={opened.person} view={opened.view} today={today} problem={problem}
-          onChange={(change) => update(opened.person.id, change)} onClose={() => setOpenId((id) => id === opened.person.id ? null : id)} />
+          onChange={(change) => update(opened.person.id, change)}
+          onClose={() => setOpenId((id) => id === opened.person.id ? null : id)} />
       )}
     </>
   )

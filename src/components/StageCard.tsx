@@ -63,10 +63,9 @@ export default function StageCard({ stage, number, canUndo, onToggleItem, onComp
           <span className="stage__state">{stateLabels[state]}</span>
         </summary>
         <div className="stage__body">
-          {stage.delay > 0 && <p className="stage__delay"><Icon name="alert" size={15} />Довше, ніж орієнтовно, на {formatDays(stage.delay)}</p>}
           <dl className="facts">
             <div><dt>Орієнтовно</dt><dd>{formatDays(stage.days)}</dd></div>
-            <div><dt>Фактично</dt><dd>{actualText(stage)}</dd></div>
+            <div><dt>Фактично</dt><dd className={stage.delay > 0 ? 'delay-text' : undefined}>{actualText(stage)}</dd></div>
             <div><dt>Відповідальний</dt><dd>{record.responsible}</dd></div>
           </dl>
           {group('Процеси', 'process')}
@@ -75,7 +74,7 @@ export default function StageCard({ stage, number, canUndo, onToggleItem, onComp
           {!editing && (clear || unclear) && (
             <dl className="feedback">
               {clear && <div><dt>Стало зрозуміло</dt><dd>{clear}</dd></div>}
-              {unclear && <div className="feedback__unclear"><dt>Лишилося незрозумілим</dt><dd>{unclear}</dd></div>}
+              {unclear && <div><dt>Лишилося незрозумілим</dt><dd>{unclear}</dd></div>}
             </dl>
           )}
           {editing && (
