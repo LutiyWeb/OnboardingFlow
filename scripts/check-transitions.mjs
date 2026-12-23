@@ -22,6 +22,7 @@ const screens = [
   { name: 'Згорнуте меню', hash: 'overview', steps: [button('Згорнути меню')] },
   { name: 'Нижня панель', hash: 'overview', width: 375, steps: [] },
   { name: 'Співробітники', hash: 'employees', steps: [] },
+  { name: 'Пошук', hash: 'employees', steps: [`(() => { const field = document.querySelector('.search input'); field.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, 'а'); field.dispatchEvent(new Event('input', { bubbles: true })) })()`] },
   { name: 'Панель новачка', hash: 'employees', steps: [person] },
   { name: 'Завершення етапу', hash: 'employees', steps: [person, button('Завершити етап…')] },
   { name: 'Новий співробітник', hash: 'employees', steps: [button('Додати новачка')] },
@@ -133,7 +134,10 @@ try {
       }
       let result = await measure()
       // Браузер міг пропустити кадри. Справжній ривок повториться.
-      if (result.sudden.length) result = await measure()
+      if (result.sudden.length) {
+        const again = await measure()
+        if (again.changed) result = again
+      }
       const { changed, sudden, name: item } = result
       checked += 1
       if (changed) reacting += 1

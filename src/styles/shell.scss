@@ -154,7 +154,7 @@
 
 .workspace { min-width: 0; padding: 24px 32px 32px; }
 .workspace__inner { max-width: 1120px; margin: 0 auto; }
-.workspace-header { margin-bottom: 16px; p { color: var(--text-secondary); font-size: 13px; } }
+.workspace-header { margin-bottom: 16px; > p { color: var(--text-secondary); font-size: 13px; } }
 
 .auth { display: grid; place-items: center; min-height: 100dvh; padding: 24px 16px; }
 .auth__wrap { width: min(100%, 380px); }

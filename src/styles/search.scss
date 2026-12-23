@@ -1,0 +1,85 @@
+.field.search {
+  position: relative;
+  flex: 1 1 180px;
+  max-width: 340px;
+  > svg { position: absolute; top: 10px; left: 12px; color: var(--text-secondary); pointer-events: none; }
+  input {
+    min-height: 36px;
+    padding: 8px 36px;
+    text-overflow: ellipsis;
+    &::placeholder { color: var(--text-secondary); opacity: 1; }
+    &:placeholder-shown { padding-right: 12px; }
+  }
+}
+.search .search__clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  &:hover { background: transparent; }
+}
+// Нижче бічного меню й нижньої панелі, але над таблицею.
+.search__popup {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 4px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: max(100%, 340px);
+  max-height: max(168px, calc(var(--space) - var(--bottom-bar, 0px) - 20px));
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--primary-surface);
+  box-shadow: var(--shadow-field);
+  font-size: 14px;
+  font-weight: 400;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity var(--duration-base) var(--ease-hover), transform var(--duration-base) var(--ease-out), visibility var(--duration-base);
+  &.is-open { opacity: 1; visibility: visible; transform: none; }
+  ul { min-height: 0; padding: 4px; overflow-y: auto; overscroll-behavior: contain; }
+}
+.search__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  line-height: 20px;
+  cursor: pointer;
+  &.is-active { background: var(--hover); }
+  &:active { background: var(--secondary-track); }
+}
+.search__name {
+  min-width: 0;
+  p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  b { font-weight: 600; }
+  p + p { color: var(--text-secondary); font-size: 13px; }
+}
+.search__state {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.search__note {
+  flex: none;
+  padding: 8px 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  ul:not([hidden]) + & { border-top: 1px solid var(--line); }
+}
+
+// Телефон і вузький планшет із більшим текстом у полі: пошук окремим рядком на всю ширину.
+@media (max-width: 760px), (max-width: 900px) and (pointer: coarse) {
+  .field.search { flex: 1 0 100%; order: 1; max-width: none; }
+  .search__popup { width: 100%; }
+}
+// З відкритою клавіатурою нижньої панелі немає.
+@media (pointer: coarse) {
+  .search__popup { max-height: max(168px, calc(var(--space) - 20px)); }
+}

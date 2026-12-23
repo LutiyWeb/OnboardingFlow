@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import EmployeeSearch from '../components/EmployeeSearch'
 import NewcomerForm from '../components/NewcomerForm'
 import NewcomerList from '../components/NewcomerList'
 import NewcomerPanel from '../components/NewcomerPanel'
@@ -21,7 +22,12 @@ export default function EmployeesPage() {
   return (
     <>
       <PageHeader title="Співробітники"
-        action={<button type="button" className="button button--primary" onClick={() => setAdding(true)}>Додати новачка</button>} />
+        action={
+          <>
+            <EmployeeSearch rows={rows} today={today} onOpen={setOpenId} />
+            <button type="button" className="button button--primary" onClick={() => setAdding(true)}>Додати новачка</button>
+          </>
+        } />
       {problem && <p className="notice" role="alert">{problem}</p>}
       <NewcomerList rows={rows} today={today} openId={openId} onOpen={setOpenId} />
       {adding && (

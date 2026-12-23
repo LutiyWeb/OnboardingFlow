@@ -1,4 +1,5 @@
-.list { container-type: inline-size; overflow: hidden; }
+// Власний контекст накладання: значки в рядках не перекривають випадний список пошуку.
+.list { container-type: inline-size; isolation: isolate; overflow: hidden; }
 .list__group {
   display: flex;
   gap: 8px;
