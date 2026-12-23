@@ -1,7 +1,12 @@
 // Тривога лише для затримки, решта кольорів спільні.
 .dashboard {
+  // Один відступ між усіма блоками й колонками екрана.
+  --gap: 16px;
+  // Імена й шкали нижче починаються на одній лінії в обох картках.
+  --name: 224px;
   display: grid;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
 
   .workspace-header { margin: 0; }
   strong { font-weight: 500; }
@@ -10,25 +15,20 @@
 .dashboard__heading {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--gap);
   margin-bottom: 12px;
 }
 .dashboard__tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--gap);
   .tile > .button { margin-top: auto; }
   .tile__reason { margin-bottom: 12px; }
 }
 
-.dashboard__top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  gap: 24px;
-}
 .dashboard__card {
   min-width: 0;
-  padding: 24px;
+  padding: 16px;
   border-radius: 8px;
   box-shadow: var(--tile-shadow);
   background: var(--primary-surface);
@@ -52,57 +52,57 @@
   &:focus-visible::after { outline: 2px solid var(--text); outline-offset: -2px; }
 }
 
-.stuck { margin-top: 8px; }
+.stuck { margin-top: 4px; }
 .stuck__row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
-  gap: 24px;
-  padding-block: 20px;
+  grid-template-columns: calc(var(--name) - var(--gap)) minmax(0, 1fr) minmax(0, 300px);
+  gap: var(--gap);
+  padding-block: 12px;
+  line-height: 20px;
   + .stuck__row { border-top: 1px solid var(--line); }
   &:last-child { padding-bottom: 0; }
   &:hover .row-button { text-decoration-color: var(--text); }
 }
-.stuck__open { margin-top: 12px; }
-.stuck__stage ul {
+.stuck__stage span { color: var(--text-secondary); font-size: 13px; white-space: nowrap; }
+.stuck__term {
   display: grid;
-  gap: 4px;
-  margin-top: 4px;
+  grid-template-columns: auto auto;
+  align-content: start;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding-top: 7px;
   font-size: 13px;
-  line-height: 20px;
-  li { display: flex; gap: 8px; }
-  li::before {
-    content: '';
-    width: 4px;
-    height: 4px;
-    margin-top: 8px;
-    flex: none;
-    border-radius: 50%;
-    background: var(--text-secondary);
-  }
 }
-.stuck__delay {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+// Термін за планом і перебір в одному масштабі: видно, наскільки людина вийшла за план.
+.stuck__scale {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 2px;
+  height: 6px;
+  i { flex: 1 1 0; min-width: 4px; border-radius: 3px; background: var(--progress); }
+  i + i { background: var(--alarm); }
 }
-.stuck__delay strong { color: var(--alarm); font-size: 20px; line-height: 28px; }
 
 .figures {
   display: grid;
-  align-content: space-between;
-  gap: 24px;
-  padding: 24px;
-  border-radius: 8px;
-  background: var(--secondary-light);
-  // Числа стоять на одній лінії, навіть коли підпис переноситься.
-  > div { display: flex; flex-direction: column; justify-content: space-between; }
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--gap);
+  > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--secondary-light);
+  }
   dt { color: var(--text-secondary); font-size: 13px; line-height: 20px; }
-  dd { font-size: 28px; line-height: 36px; font-variant-numeric: tabular-nums; }
+  dd { font-size: 20px; font-weight: 500; line-height: 28px; font-variant-numeric: tabular-nums; }
 }
 
 .finishes {
-  --name: 224px;
   --label: 160px;
   --scale: calc(100% - var(--label));
   position: relative;
@@ -162,11 +162,10 @@
 .finishes__row.is-stuck i { background: var(--alarm); }
 
 @media (max-width: 1100px) {
+  .stuck__row { grid-template-columns: 160px minmax(0, 1fr) 176px; }
   .dashboard__tiles { grid-template-columns: minmax(0, 1fr); }
   // Підписи тижнів через один, щоб не налізали.
   .finishes__axis span:nth-child(even) { color: transparent; }
-  .dashboard__top { grid-template-columns: minmax(0, 1fr); }
-  .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 }
 
 // На планшеті шкалі тісно поруч з іменами: підписи тижнів налізають один на одного.
@@ -177,13 +176,12 @@
   .finishes__row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 8px; }
 }
 
+@media (max-width: 900px) {
+  .stuck__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px var(--gap); }
+  .stuck__term { grid-column: 1 / -1; padding-top: 0; }
+}
+
 @media (max-width: 600px) {
-  .dashboard { gap: 16px; }
-  .dashboard__top { gap: 16px; }
-  .dashboard__card, .figures { padding: 16px; }
-  .stuck__row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px 16px;
-  }
-  .stuck__stage { grid-row: 2; grid-column: 1 / -1; }
+  .stuck__row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .figures > div { flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; gap: 0; padding: 12px; }
 }

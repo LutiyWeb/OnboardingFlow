@@ -26,17 +26,16 @@ export default function DashboardPage() {
       <PageHeader title="Огляд" subtitle={formatLongDate(today)} />
       {notice && !openId && <p className="notice" role="alert">{notice}</p>}
 
-      <div className="dashboard__top">
-        <section className="dashboard__card" aria-labelledby="stuck-title">
-          <h2 id="stuck-title">Застрягли на етапі</h2>
-          <StuckList people={stuck} onOpen={setOpenId} />
-        </section>
-        <dl className="figures">
-          <div><dt>В адаптації</dt><dd>{activeCount}</dd></div>
-          {averageProgress !== null && <div><dt>Середній прогрес</dt><dd>{averageProgress}%</dd></div>}
-          <div><dt>Завершили</dt><dd>{completedCount}</dd></div>
-        </dl>
-      </div>
+      <dl className="figures">
+        <div><dt>В адаптації</dt><dd>{activeCount}</dd></div>
+        {averageProgress !== null && <div><dt>Середній прогрес</dt><dd>{averageProgress}%</dd></div>}
+        <div><dt>Завершили</dt><dd>{completedCount}</dd></div>
+      </dl>
+
+      <section className="dashboard__card" aria-labelledby="stuck-title">
+        <h2 id="stuck-title">Застрягли на етапі</h2>
+        <StuckList people={stuck} onOpen={setOpenId} />
+      </section>
 
       <section aria-labelledby="waiting-title">
         <div className="dashboard__heading">
