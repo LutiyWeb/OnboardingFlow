@@ -6,6 +6,7 @@ import { searchNewcomers } from '../data/search'
 import type { MatchRange } from '../data/search'
 import Icon from './Icon'
 import type { NewcomerRowData } from './NewcomerName'
+import WatchMark from './WatchMark'
 
 const limit = 8
 
@@ -113,7 +114,7 @@ export default function EmployeeSearch({ rows, today, onOpen }: {
               className={'search__option' + (index === active ? ' is-active' : '')}
               onMouseMove={() => setActive(index)} onClick={() => choose(index)}>
               <div className="search__name">
-                <p>{highlight(person.name, ranges)}</p>
+                <div className="search__person"><p>{highlight(person.name, ranges)}</p><WatchMark person={person} /></div>
                 <p>{positionPlans[person.position].title}</p>
               </div>
               <div className="search__state">

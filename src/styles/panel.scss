@@ -36,12 +36,27 @@
   z-index: 1;
   top: 0;
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
   padding: 16px 24px;
   background: var(--secondary-light);
   h2 { font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.01em; }
   p { color: var(--text-secondary); font-size: 13px; }
+}
+.panel__heading { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.panel__watcher { white-space: nowrap; }
+// Шапка бежева, тому кнопка на тон темніша. Ширина стала: текст змінюється, а кнопка не стрибає.
+.watch-button {
+  min-width: 156px;
+  flex: none;
+  background: var(--secondary-track);
+  &:hover { background: color-mix(in srgb, var(--secondary-track) 92%, #000); }
+  svg {
+    fill: transparent;
+    color: var(--text-secondary);
+    transition: fill var(--duration-fast) var(--ease-hover), color var(--duration-fast) var(--ease-hover);
+  }
+  &[aria-pressed='true'] svg { fill: currentColor; color: var(--progress); }
 }
 .panel__body { display: grid; gap: 20px; padding: 20px 24px calc(32px + env(safe-area-inset-bottom)); > * { min-width: 0; } }
 .panel__body .notice { margin: 0; }
@@ -174,6 +189,7 @@
 
 @media (max-width: 480px) {
   .panel__header, .panel__body { padding-inline: 16px; }
+  .watch-button { width: 36px; min-width: 0; padding: 0; > span { display: none; } }
   .stage__body { padding-left: 16px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

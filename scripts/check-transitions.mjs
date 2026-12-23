@@ -25,6 +25,8 @@ const screens = [
   { name: 'Календар', hash: 'calendar', steps: [`document.querySelector('[aria-label="Наступний місяць"]').click()`] },
   { name: 'Пошук', hash: 'employees', steps: [`(() => { const field = document.querySelector('.search input'); field.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, 'а'); field.dispatchEvent(new Event('input', { bubbles: true })) })()`] },
   { name: 'Панель новачка', hash: 'employees', steps: [person] },
+  { name: 'Відстежується', hash: 'employees', steps: [person, button('Відстежувати')] },
+  { name: 'Мої', hash: 'employees', steps: [person, button('Відстежувати'), `document.querySelector('.panel__header .icon-button').click()`, button('Мої 1')] },
   { name: 'Повідомлення відповідальному', hash: 'employees', steps: [person, `document.querySelector('.stage--current dd .text-link').click()`] },
   { name: 'Завершення етапу', hash: 'employees', steps: [person, button('Завершити етап…')] },
   { name: 'Новий співробітник', hash: 'employees', steps: [button('Додати новачка')] },

@@ -1,3 +1,12 @@
+// Перемикач «Усі» / «Мої» над таблицею.
+.list-filter {
+  width: fit-content;
+  margin-bottom: 16px;
+  button { min-width: 96px; }
+  span { margin-left: 4px; color: var(--text-secondary); font-weight: 400; font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { width: 100%; }
+}
+.list-empty { padding: 16px; color: var(--text-secondary); }
 // Власний контекст накладання: значки в рядках не перекривають випадний список пошуку.
 .list { container-type: inline-size; isolation: isolate; overflow: hidden; }
 .list__group {
@@ -12,7 +21,7 @@
 .list__row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(224px, 1fr) minmax(240px, 1.3fr) minmax(72px, 1.2fr) 144px 64px;
+  grid-template-columns: minmax(256px, 1fr) minmax(240px, 1.3fr) minmax(72px, 1.2fr) 144px 64px;
   align-items: center;
   column-gap: 16px;
   height: 56px;
@@ -38,7 +47,7 @@
 .list__delay { text-align: right; }
 
 // Шкала стає під назвою етапу, щоб довгі назви не обрізались.
-@container (max-width: 860px) {
+@container (max-width: 880px) {
   .list__row {
     grid-template-columns: minmax(160px, 1fr) minmax(0, 1.8fr) 144px 64px;
     grid-template-areas: 'name stage left delay' 'name bar left delay';
@@ -52,7 +61,7 @@
   .list__delay { grid-area: delay; }
 }
 // Тут ім’я стоїть у вузькій колонці, тому лишається іконка з текстом для скринрідера.
-@container (max-width: 860px) {
+@container (max-width: 880px) {
   .gap-icon__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @container (max-width: 700px) {

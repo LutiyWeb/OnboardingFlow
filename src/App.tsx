@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import AppShell from './components/AppShell'
 import InboxNotice from './components/InboxNotice'
+import WatchNotice from './components/WatchNotice'
 import AppDataProvider from './data/AppDataProvider'
 import CalendarPage from './pages/CalendarPage'
 import DashboardPage from './pages/DashboardPage'
@@ -13,7 +14,7 @@ import { usePage } from './usePage'
 export default function App() {
   const [signedIn, setSignedIn] = useState(hasSession)
   const [justEntered, setJustEntered] = useState(false)
-  const { page, cardId } = usePage()
+  const { page, cardId, onlyWatched } = usePage()
 
   function exit() {
     signOut()
@@ -25,10 +26,11 @@ export default function App() {
   return (
     <AppDataProvider>
       <InboxNotice justEntered={justEntered} />
+      <WatchNotice justEntered={justEntered} />
       <AppShell page={page} onExit={exit}>
         {page === 'overview' && <DashboardPage />}
         {page === 'inbox' && <InboxPage cardId={cardId} />}
-        {page === 'employees' && <EmployeesPage />}
+        {page === 'employees' && <EmployeesPage onlyWatched={onlyWatched} />}
         {page === 'calendar' && <CalendarPage />}
       </AppShell>
     </AppDataProvider>

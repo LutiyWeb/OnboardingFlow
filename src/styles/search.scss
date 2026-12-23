@@ -56,8 +56,9 @@
   min-width: 0;
   p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   b { font-weight: 600; }
-  p + p { color: var(--text-secondary); font-size: 13px; }
+  > p { color: var(--text-secondary); font-size: 13px; }
 }
+.search__person { display: flex; align-items: center; gap: 8px; p { min-width: 0; } }
 .search__state {
   flex: none;
   color: var(--text-secondary);

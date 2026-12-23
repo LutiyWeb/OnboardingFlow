@@ -30,6 +30,8 @@ export type Newcomer = {
   position: PositionId
   startDate: string
   stages: StageRecord[]
+  /** Ім’я керівника, який відстежує співробітника. Правила у watch.ts. */
+  watchedBy?: string
 }
 
 const noFeedback: Feedback = { clear: '', unclear: '' }

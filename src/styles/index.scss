@@ -211,6 +211,7 @@ button.text-link { border: 0; background: none; text-align: left; }
   &:focus-visible::after { outline: 2px solid var(--text); outline-offset: -2px; border-radius: 6px; }
 }
 .gap-icon { position: relative; z-index: 2; display: inline-flex; color: var(--text-secondary); cursor: pointer; }
+.watch-mark { position: relative; z-index: 2; flex: none; color: var(--progress); cursor: pointer; svg { fill: currentColor; } }
 .gap-icon--weak { gap: 4px; align-items: center; color: var(--alarm); font-size: 13px; white-space: nowrap; }
 .delay { color: var(--alarm); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .delay-text { color: var(--alarm); }

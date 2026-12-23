@@ -35,6 +35,7 @@ function isStageRecord(value: unknown, template: StageTemplate): value is StageR
 function isNewcomer(value: unknown): value is Newcomer {
   if (!isObject(value) || typeof value.id !== 'string' || typeof value.name !== 'string') return false
   if (typeof value.position !== 'string' || !Object.hasOwn(positionPlans, value.position)) return false
+  if (value.watchedBy !== undefined && typeof value.watchedBy !== 'string') return false
   if (!isDate(value.startDate) || !Array.isArray(value.stages)) return false
   const templates = positionPlans[value.position as PositionId].stages
   if (value.stages.length !== templates.length) return false

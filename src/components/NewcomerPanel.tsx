@@ -6,6 +6,8 @@ import { draftNotice } from '../data/notice'
 import { completeStage, delayText, saveFeedback, saveNotice, statusLabels, toggleItem, undoCompletion } from '../data/progress'
 import type { NewcomerView } from '../data/progress'
 import { useInbox } from '../data/useInbox'
+import { isWatched, toggleWatch } from '../data/watch'
+import { useToast } from '../toast'
 import Icon from './Icon'
 import NoticeDialog from './NoticeDialog'
 import SidePanel from './SidePanel'
@@ -21,6 +23,9 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
   onClose: () => void
 }) {
   const { current, gaps } = view
+  const watched = isWatched(person)
+  const position = positionPlans[person.position].title
+  const toast = useToast()
   const decisions = useInbox().done.filter(({ card }) => card.newcomerId === person.id)
 
   // Незбережені форми етапів: перед закриттям панель перепитає.
@@ -56,7 +61,14 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
   }, [currentId])
 
   return (
-    <SidePanel variant="wide" dirty={dirtyIds.length > 0} title={person.name} subtitle={positionPlans[person.position].title} onClose={onClose}>
+    <SidePanel variant="wide" dirty={dirtyIds.length > 0} title={person.name} onClose={onClose}
+      subtitle={watched ? <>{position} · <span className="panel__watcher">Стежить: {person.watchedBy}</span></> : position}
+      action={current && (
+        <button type="button" className="button watch-button" aria-label="Відстежувати" aria-pressed={watched} title={watched ? 'Не відстежувати' : 'Відстежувати'}
+          onClick={() => onChange(toggleWatch)}>
+          <Icon name="bell" size={16} /><span>{watched ? 'Відстежується' : 'Відстежувати'}</span>
+        </button>
+      )}>
       {problem && <p className="notice" role="alert">{problem}</p>}
       <p className={view.delay > 0 ? 'delay-text' : undefined} role="status">
         {delayText(view) || (person.startDate > today ? `Починає ${formatLongDate(person.startDate)}` : statusLabels[view.status])}
@@ -93,7 +105,10 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
             canComplete={person.startDate <= today} today={today} onNotify={() => setNotifying(true)}
             open={openIds.includes(stage.id)} onToggle={() => toggleStage(stage.id)}
             onToggleItem={(itemId) => onChange((value) => toggleItem(value, stage.id, itemId))}
-            onComplete={(feedback, test) => onChange((value) => completeStage(value, feedback, test, today))}
+            onComplete={(feedback, test) => {
+              onChange((value) => completeStage(value, feedback, test, today))
+              if (watched) toast.show({ type: 'success', title: 'Етап завершено', text: `${person.name}: ${stage.title}` })
+            }}
             onUndo={() => onChange(undoCompletion)}
             onDirtyChange={changeDirty}
             onFeedback={(feedback) => onChange((value) => saveFeedback(value, stage.id, feedback))} />
