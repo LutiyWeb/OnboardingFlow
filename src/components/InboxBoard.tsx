@@ -1,9 +1,10 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
 import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
 import type { CollisionDetection, DragEndEvent } from '@dnd-kit/core'
 import type { InboxCard, InboxDecision } from '../data/inbox'
 import { useInbox } from '../data/useInbox'
+import Icon from './Icon'
 import InboxTile from './InboxTile'
 
 type ColumnId = 'new' | 'working' | 'done'
@@ -46,16 +47,22 @@ const accessibility = {
 
 /** Колонки поруч і є миша. Ширина та сама, що в `.board`. */
 const canDragQuery = matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)')
-const watchCanDrag = (update: () => void) => {
-  canDragQuery.addEventListener('change', update)
-  return () => canDragQuery.removeEventListener('change', update)
+/** Колонки одна під одною. Ширина та сама, що в `.board`. */
+const stackedQuery = matchMedia('(max-width: 900px)')
+
+function useMedia(query: MediaQueryList) {
+  return useSyncExternalStore((update) => {
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, () => query.matches)
 }
 
 export default function InboxBoard({ cardId, onOpen, onOpenCard }: {
   cardId: string | null; onOpen: (newcomerId: string) => void; onOpenCard: (cardId: string) => void
 }) {
   const { fresh, working, done, take, release } = useInbox()
-  const canDrag = useSyncExternalStore(watchCanDrag, () => canDragQuery.matches)
+  const canDrag = useMedia(canDragQuery)
+  const stacked = useMedia(stackedQuery)
   const sensors = useSensors(useSensor(CardSensor, { activationConstraint: { distance: 6 } }))
   const [draggedId, setDraggedId] = useState<string | null>(null)
   const [landedId, setLandedId] = useState<string | null>(null)
@@ -66,6 +73,18 @@ export default function InboxBoard({ cardId, onOpen, onOpenCard }: {
     { id: 'working', title: 'В роботі', empty: 'Нічого не взято в роботу', items: working.map((decision) => ({ card: decision.card, decision })) },
     { id: 'done', title: 'Вирішено', empty: 'Ще нічого не вирішено', items: done.map((decision) => ({ card: decision.card, decision })) },
   ]
+
+  // Вирішене спершу згорнуте: воно вже не потребує уваги. Колонку з карткою, на яку перейшли, розкриваємо.
+  const linkedColumn = columns.find(({ items }) => items.some(({ card }) => card.id === cardId))?.id
+  const [openIds, setOpenIds] = useState<ColumnId[]>(linkedColumn === 'done' ? ['new', 'working', 'done'] : ['new', 'working'])
+  const [shownCardId, setShownCardId] = useState(cardId)
+  if (shownCardId !== cardId) {
+    setShownCardId(cardId)
+    if (linkedColumn && !openIds.includes(linkedColumn)) setOpenIds([...openIds, linkedColumn])
+  }
+  const toggleColumn = (id: ColumnId) =>
+    setOpenIds((ids) => ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id])
+
   const dragged = columns.flatMap(({ items }) => items).find(({ card }) => card.id === draggedId)
 
   const setResolving = (id: string, open: boolean) =>
@@ -88,7 +107,8 @@ export default function InboxBoard({ cardId, onOpen, onOpenCard }: {
       onDragStart={({ active }) => { setDraggedId(String(active.id)); setLandedId(null) }} onDragEnd={drop} onDragCancel={() => setDraggedId(null)}>
       <div className="board">
         {columns.map(({ id, title, empty, items }) => (
-          <Column key={id} id={id} title={title} count={items.length} isSource={items.some(({ card }) => card.id === draggedId)}>
+          <Column key={id} id={id} title={title} count={items.length} isSource={items.some(({ card }) => card.id === draggedId)}
+            stacked={stacked} open={openIds.includes(id)} onToggle={() => toggleColumn(id)}>
             {items.length === 0 ? <p className="board__empty">{empty}</p> : (
               <ul>
                 {items.map(({ card, decision }) => {
@@ -112,14 +132,34 @@ export default function InboxBoard({ cardId, onOpen, onOpenCard }: {
   )
 }
 
-function Column({ id, title, count, isSource, children }: {
-  id: ColumnId; title: string; count: number; isSource: boolean; children: ReactNode
+/** Поруч колонки завжди розкриті, а одна під одною згортаються: інакше до нижньої довго гортати. */
+function Column({ id, title, count, isSource, stacked, open, onToggle, children }: {
+  id: ColumnId; title: string; count: number; isSource: boolean; stacked: boolean; open: boolean; onToggle: () => void; children: ReactNode
 }) {
   const { setNodeRef, isOver } = useDroppable({ id })
+  const contentId = useId()
+  const top = useRef<HTMLSpanElement>(null)
+
+  function toggle() {
+    // Заголовок прилип до верху посеред довгої колонки: лишаємо його на місці, а сторінку повертаємо до її початку.
+    if (open && top.current) {
+      const margin = parseFloat(getComputedStyle(top.current).scrollMarginTop)
+      if (top.current.getBoundingClientRect().top < margin) top.current.scrollIntoView({ behavior: 'instant', block: 'start' })
+    }
+    onToggle()
+  }
+
   return (
     <section className={'board__column' + (isOver && !isSource ? ' is-target' : '')} ref={setNodeRef} aria-label={title}>
-      <h2>{title} <span>{count}</span></h2>
-      {children}
+      <span className="board__top" ref={top} />
+      <h2>
+        {stacked ? (
+          <button type="button" className="board__toggle" aria-expanded={open} aria-controls={contentId} onClick={toggle}>
+            {title} <span>{count}</span><Icon name="chevron" size={16} />
+          </button>
+        ) : <>{title} <span>{count}</span></>}
+      </h2>
+      <div className="board__collapse" id={contentId} inert={stacked && !open}><div>{children}</div></div>
     </section>
   )
 }

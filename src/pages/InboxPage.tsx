@@ -19,7 +19,12 @@ export default function InboxPage({ cardId }: { cardId: string | null }) {
   }
 
   useEffect(() => {
-    if (cardId) document.getElementById(cardId)?.scrollIntoView({ block: 'center' })
+    const card = cardId && document.getElementById(cardId)
+    if (!card) return
+    // Згорнута колонка спершу розкривається, до того місця для картки ще немає.
+    const opening = card.closest('.board__collapse')?.getAnimations() ?? []
+    if (opening.length === 0) return card.scrollIntoView({ block: 'center' })
+    void Promise.allSettled(opening.map((animation) => animation.finished)).then(() => card.scrollIntoView({ block: 'center' }))
   }, [cardId])
 
   return (

@@ -88,4 +88,57 @@ html:has(.tile.is-lifted) * { cursor: grabbing; }
 @keyframes tile-arrive { from { background: var(--secondary-track); } }
 ::view-transition-group(*) { animation-duration: var(--duration-base); animation-timing-function: var(--ease-out); }
 
-@media (max-width: 900px) { .board { grid-template-columns: minmax(0, 1fr); } }
+// Колонки одна під одною: кожну можна згорнути, заголовок лишається під рукою, поки гортаєш картки.
+@media (max-width: 900px) {
+  .board {
+    --sticky-top: 0px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .board__column {
+    padding-block: 0;
+    h2 {
+      position: sticky;
+      top: var(--sticky-top);
+      z-index: 1;
+      margin-inline: -12px;
+      padding: 0;
+      border-radius: 8px;
+      background: var(--secondary-light);
+    }
+  }
+  .board__top { display: block; scroll-margin-top: var(--sticky-top); }
+  .board__toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-weight: 500;
+    text-align: left;
+    &:hover { background: var(--secondary-track); }
+    &:focus-visible { outline-offset: -2px; }
+    svg { margin-left: auto; color: var(--text-secondary); transition: transform var(--duration-base) var(--ease-out); }
+    &[aria-expanded='true'] svg { transform: rotate(90deg); }
+  }
+  .board__collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-inline: -12px;
+    transition: grid-template-rows var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out);
+    // relative: інакше сховані підписи карток вилазять з-під обрізання й подовжують сторінку.
+    > div { position: relative; min-width: 0; min-height: 0; padding-inline: 12px; overflow: clip; }
+    ul, .board__empty { padding-bottom: 12px; }
+    &[inert] {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      // Інакше під час переїзду картки браузер показав би сховані картки поверх сторінки.
+      .tile { view-transition-name: none !important; }
+    }
+  }
+}
+// Угорі екрана на телефоні стоїть шапка 56px.
+@media (max-width: 760px) { .board { --sticky-top: 56px; } }
