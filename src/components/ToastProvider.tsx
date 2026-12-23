@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ToastContext } from '../toast'
+import { placeToasts, ToastContext } from '../toast'
 import type { ToastOptions } from '../toast'
 import Toast from './Toast'
 
@@ -9,7 +9,14 @@ const maxToasts = 3
 
 export type ToastItem = ToastOptions & { id: number; leaving: boolean }
 
-const isSame = (a: ToastOptions, b: ToastOptions) => a.type === b.type && a.title === b.title && a.text === b.text
+const isSame = (a: ToastOptions, b: ToastOptions) =>
+  a.key !== undefined || b.key !== undefined ? a.key === b.key : a.type === b.type && a.title === b.title && a.text === b.text
+
+/** Зайві витісняє найстаріше, але помилка чекає, доки її закриють. */
+function limit(list: ToastItem[]) {
+  let extra = list.length - maxToasts
+  return list.filter((item) => item.type === 'error' || extra-- <= 0)
+}
 
 function createHost() {
   const host = document.createElement('div')
@@ -24,14 +31,20 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.body.append(host)
-    return () => host.remove()
+    const onResize = () => placeToasts(host)
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      host.remove()
+    }
   }, [host])
 
   const show = useCallback((toast: ToastOptions) => {
     const id = ++lastId.current
-    setItems((list) => [...list.filter((item) => !isSame(item, toast)), { ...toast, id, leaving: false }].slice(-maxToasts))
+    placeToasts(host)
+    setItems((list) => limit([...list.filter((item) => !isSame(item, toast)), { ...toast, id, leaving: false }]))
     return id
-  }, [])
+  }, [host])
   const dismiss = useCallback((id: number) =>
     setItems((list) => list.map((item) => item.id === id ? { ...item, leaving: true } : item)), [])
   const remove = useCallback((id: number) => setItems((list) => list.filter((item) => item.id !== id)), [])

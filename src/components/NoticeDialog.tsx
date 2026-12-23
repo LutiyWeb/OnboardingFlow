@@ -11,12 +11,13 @@ export default function NoticeDialog({ to, draft, last, today, onSend, onClose }
   draft: string
   last?: Notice
   today: string
-  onSend: (notice: Notice) => void
+  /** Повертає, чи збереглося повідомлення. */
+  onSend: (notice: Notice) => boolean
   onClose: () => void
 }) {
   const field = useRef<HTMLTextAreaElement>(null)
-  const sent = useRef(false)
-  // Після відправлення дані оновляться, а вікно ще закривається: його вміст не змінюємо.
+  const sent = useRef<Notice | null>(null)
+  // Поки вікно закривається, його вміст не змінюємо.
   const [shown] = useState({ draft, last })
   const [text, setText] = useState(draft)
   const [invalid, setInvalid] = useState(false)
@@ -32,15 +33,14 @@ export default function NoticeDialog({ to, draft, last, today, onSend, onClose }
       field.current?.focus()
       return
     }
-    sent.current = true
-    onSend(sendNotice(to, text))
+    sent.current = sendNotice(to, text)
     close()
   }
 
   // Повідомлення показуємо, коли вікна вже немає, інакше воно згасло б разом із ним.
   function finish() {
     onClose()
-    if (sent.current) toast.show({ type: 'success', title: `Повідомлення надіслано: ${to}` })
+    if (sent.current && onSend(sent.current)) toast.show({ type: 'success', title: `Повідомлення надіслано: ${to}` })
   }
 
   return (

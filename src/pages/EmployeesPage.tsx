@@ -42,10 +42,9 @@ export default function EmployeesPage({ onlyWatched }: { onlyWatched: boolean })
       {adding && (
         <NewcomerForm today={today} onClose={() => setAdding(false)}
           onAdd={(person) => {
-            add(person)
-            toast.show({
+            if (add(person)) toast.show({
               type: 'success', title: 'Новачка додано', text: person.name,
-              action: { label: 'Відкрити картку', onClick: () => { setAdding(false); setOpenId(person.id) } },
+              action: { label: 'Відкрити картку', onClick: () => setOpenId(person.id) },
             })
           }} />
       )}

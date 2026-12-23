@@ -22,6 +22,7 @@ export default function NewcomerForm({ today, onAdd, onClose }: {
   const [startDate, setStartDate] = useState(today)
   const [responsible, setResponsible] = useState<string[]>([])
   const [checked, setChecked] = useState(false)
+  const added = useRef<Newcomer | null>(null)
   const dirty = name.trim() !== '' || position !== '' || startDate !== today
 
   // showModal ставить фокус на хрестик, а заповнення починається з імені.
@@ -51,8 +52,14 @@ export default function NewcomerForm({ today, onAdd, onClose }: {
       requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }
-    onAdd(createNewcomer({ name, position, startDate, responsible }))
+    added.current = createNewcomer({ name, position, startDate, responsible })
     close()
+  }
+
+  // Додаємо, коли панель уже закрита: інакше повідомлення з'явилося б біля неї й одразу перескочило.
+  function finish() {
+    onClose()
+    if (added.current) onAdd(added.current)
   }
 
   const errorOf = (key: keyof typeof errors) => checked ? errors[key] : ''
@@ -63,7 +70,7 @@ export default function NewcomerForm({ today, onAdd, onClose }: {
     <span className="field__error" id={`new-${key}-error`}>{errorOf(key)}</span>
 
   return (
-    <SidePanel title="Новий співробітник" dirty={dirty} onClose={onClose}>
+    <SidePanel title="Новий співробітник" dirty={dirty} onClose={finish}>
       {(panel) => (
         <form className="new-newcomer" ref={form} onSubmit={(event) => submit(event, panel)} noValidate>
           <label className="field">Ім’я та прізвище

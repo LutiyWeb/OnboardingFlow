@@ -3,12 +3,13 @@ import { todayDate } from './dates'
 import { createDemoNewcomers } from './newcomers'
 import type { Newcomer } from './newcomers'
 import { readNewcomers, writeNewcomers } from './storage'
+import { useSaveCheck } from './useSaveCheck'
 
 const brokenMessage = 'Збережені дані пошкоджено, тому показано демо-дані. Перша зміна замінить пошкоджений запис.'
-const writeMessage = 'Не вдалося зберегти зміни в цьому браузері. Після перезавантаження вони зникнуть.'
 
 /** Стан живе в AppDataProvider: один список на всі екрани й лічильник у меню. */
 export function useNewcomersState() {
+  const checkSave = useSaveCheck()
   const [state, setState] = useState(() => {
     const saved = readNewcomers()
     return Array.isArray(saved)
@@ -16,9 +17,10 @@ export function useNewcomersState() {
       : { newcomers: createDemoNewcomers(todayDate()), problem: saved === 'broken' ? brokenMessage : '' }
   })
 
-  /** Перша ж зміна зберігає весь список із конкретними датами. */
+  /** Перша ж зміна зберігає весь список із конкретними датами. Повертає, чи вдався запис: про невдалий повідомляє сама. */
   function save(newcomers: Newcomer[]) {
-    setState({ newcomers, problem: writeNewcomers(newcomers) ? '' : writeMessage })
+    setState({ newcomers, problem: '' })
+    return checkSave(writeNewcomers(newcomers))
   }
 
   const update = (id: string, change: (person: Newcomer) => Newcomer) =>

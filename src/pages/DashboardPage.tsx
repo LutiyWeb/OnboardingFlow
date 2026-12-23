@@ -20,12 +20,11 @@ export default function DashboardPage() {
   const { stuck, finishes, activeCount, averageProgress } = overviewOf(newcomers, today)
   // Затримки вже показано у списку вище, тому тут лише інші питання.
   const waiting = inbox.fresh.filter(({ kind }) => kind !== 'delay').slice(0, 3)
-  const notice = problem || inbox.problem
 
   return (
     <div className="dashboard">
       <PageHeader title="Огляд" subtitle={formatLongDate(today)} />
-      {notice && !openId && <p className="notice" role="alert">{notice}</p>}
+      {problem && !openId && <p className="notice" role="alert">{problem}</p>}
 
       <dl className="figures">
         <div><dt>В адаптації</dt><dd>{activeCount}</dd></div>

@@ -6,7 +6,6 @@ import { draftNotice } from '../data/notice'
 import { completeStage, delayText, saveFeedback, saveNotice, statusLabels, toggleItem, undoCompletion } from '../data/progress'
 import type { NewcomerView } from '../data/progress'
 import { useInbox } from '../data/useInbox'
-import { isWatched } from '../data/watch'
 import { useToast } from '../toast'
 import Icon from './Icon'
 import NoticeDialog from './NoticeDialog'
@@ -20,12 +19,15 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
   view: NewcomerView
   today: string
   problem: string
-  onChange: (change: (person: Newcomer) => Newcomer) => void
+  onChange: (change: (person: Newcomer) => Newcomer) => boolean
   onClose: () => void
 }) {
   const { current, gaps } = view
-  const watched = isWatched(person)
   const toast = useToast()
+  /** Зміна з повідомленням про успіх. Про невдалий запис повідомляє сховище. */
+  function change(title: string, stage: string, apply: (person: Newcomer) => Newcomer) {
+    if (onChange(apply)) toast.show({ type: 'success', title, text: `${person.name}: ${stage}` })
+  }
   const decisions = useInbox().done.filter(({ card }) => card.newcomerId === person.id)
 
   // Незбережені форми етапів: перед закриттям панель перепитає.
@@ -99,13 +101,11 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
             canComplete={person.startDate <= today} today={today} watchButton={<WatchButton person={person} />} onNotify={() => setNotifying(true)}
             open={openIds.includes(stage.id)} onToggle={() => toggleStage(stage.id)}
             onToggleItem={(itemId) => onChange((value) => toggleItem(value, stage.id, itemId))}
-            onComplete={(feedback, test) => {
-              onChange((value) => completeStage(value, feedback, test, today))
-              if (watched) toast.show({ type: 'success', title: 'Етап завершено', text: `${person.name}: ${stage.title}` })
-            }}
-            onUndo={() => onChange(undoCompletion)}
+            onComplete={(feedback, test) =>
+              change('Етап завершено', stage.title, (value) => completeStage(value, feedback, test, today))}
+            onUndo={() => change('Етап повернено в роботу', stage.title, undoCompletion)}
             onDirtyChange={changeDirty}
-            onFeedback={(feedback) => onChange((value) => saveFeedback(value, stage.id, feedback))} />
+            onFeedback={(feedback) => change('Фідбек збережено', stage.title, (value) => saveFeedback(value, stage.id, feedback))} />
         ))}
       </ol>
       {notifying && current && (
