@@ -13,7 +13,7 @@
     color: var(--text-secondary);
     font-weight: 500;
     &:hover { background: var(--secondary-track); }
-    &[aria-selected='true'] { background: var(--primary-surface); box-shadow: var(--tile-shadow); color: var(--text); }
+    &:is([aria-selected='true'], [aria-pressed='true']) { background: var(--primary-surface); box-shadow: var(--tile-shadow); color: var(--text); }
   }
 }
 .card-details {

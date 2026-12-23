@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Analytics from '../components/Analytics'
 import FinishChart from '../components/FinishChart'
 import OpenedInboxCard from '../components/InboxPanel'
 import InboxTile from '../components/InboxTile'
@@ -16,7 +17,7 @@ export default function DashboardPage() {
   const [openId, setOpenId] = useState<string | null>(null)
   const [openCardId, setOpenCardId] = useState<string | null>(null)
   const today = todayDate()
-  const { stuck, finishes, activeCount, completedCount, averageProgress } = overviewOf(newcomers, today)
+  const { stuck, finishes, activeCount, averageProgress } = overviewOf(newcomers, today)
   // Затримки вже показано у списку вище, тому тут лише інші питання.
   const waiting = inbox.fresh.filter(({ kind }) => kind !== 'delay').slice(0, 3)
   const notice = problem || inbox.problem
@@ -29,7 +30,6 @@ export default function DashboardPage() {
       <dl className="figures">
         <div><dt>В адаптації</dt><dd>{activeCount}</dd></div>
         {averageProgress !== null && <div><dt>Середній прогрес</dt><dd>{averageProgress}%</dd></div>}
-        <div><dt>Завершили</dt><dd>{completedCount}</dd></div>
       </dl>
 
       <section className="dashboard__card" aria-labelledby="stuck-title">
@@ -50,10 +50,11 @@ export default function DashboardPage() {
       </section>
 
       <section className="dashboard__card" aria-labelledby="finish-title">
-        <h2 id="finish-title">Коли завершать</h2>
-        {stuck.length > 0 && <p>Для тих, хто застряг, дата можлива, якщо закрити етап сьогодні</p>}
+        <h2 id="finish-title">Орієнтовне завершення адаптації</h2>
         <FinishChart people={finishes} today={today} onOpen={setOpenId} />
       </section>
+
+      <Analytics newcomers={newcomers} today={today} />
 
       <OpenedInboxCard id={openCardId} onClose={() => setOpenCardId(null)}
         onOpenNewcomer={(id) => { setOpenCardId(null); setOpenId(id) }} />

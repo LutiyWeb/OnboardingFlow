@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { addDays, formatDate, formatDays } from '../data/dates'
+import { addDays, formatDate, formatLongDate } from '../data/dates'
 import type { PersonView } from '../data/overview'
 
 type Finish = PersonView & { daysLeft: number }
@@ -33,8 +33,8 @@ export default function FinishChart({ people, today, onOpen }: {
             <div className="finishes__track" style={at(daysLeft)}>
               <i aria-hidden="true" />
               <span>
-                <strong>{formatDate(view.finishDate)}</strong>{' '}
-                {daysLeft === 0 ? 'сьогодні' : `через ${formatDays(daysLeft)}`}
+                <strong>Завершить {daysLeft === 0 ? 'сьогодні' : formatLongDate(view.finishDate)}</strong>
+                {view.delay > 0 && <small>якщо закрити етап сьогодні</small>}
               </span>
             </div>
           </li>

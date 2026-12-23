@@ -103,7 +103,7 @@
 }
 
 .finishes {
-  --label: 160px;
+  --label: 192px;
   --scale: calc(100% - var(--label));
   position: relative;
   margin-top: 16px;
@@ -130,7 +130,7 @@
   display: grid;
   grid-template-columns: var(--name) minmax(0, 1fr);
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   &:hover .row-button { text-decoration-color: var(--text); }
 }
 .finishes__name {
@@ -157,7 +157,8 @@
     background: var(--progress);
   }
   span { background: var(--primary-surface); }
-  strong { color: var(--text); font-size: 13px; }
+  strong { display: block; color: var(--text); font-size: 14px; }
+  small { display: block; font-size: 13px; line-height: 16px; }
 }
 .finishes__row.is-stuck i { background: var(--alarm); }
 
@@ -170,7 +171,7 @@
 
 // На планшеті шкалі тісно поруч з іменами: підписи тижнів налізають один на одного.
 @media (max-width: 900px) {
-  .finishes { --name: 0px; --label: 144px; }
+  .finishes { --name: 0px; }
   .finishes__axis { display: none; }
   .finishes ul { padding-top: 0; }
   .finishes__row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 8px; }

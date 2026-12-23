@@ -19,7 +19,6 @@ export function overviewOf(newcomers: Newcomer[], today: string) {
       .map((item) => ({ ...item, daysLeft: Math.max(daysBetween(today, item.view.finishDate), 0) }))
       .sort((a, b) => a.daysLeft - b.daysLeft),
     activeCount: active.length,
-    completedCount: people.length - active.length,
     averageProgress: active.length
       ? Math.round(active.reduce((sum, { view }) => sum + view.progress, 0) / active.length)
       : null,
