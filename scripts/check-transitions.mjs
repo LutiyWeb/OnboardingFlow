@@ -24,6 +24,7 @@ const screens = [
   { name: 'Співробітники', hash: 'employees', steps: [] },
   { name: 'Пошук', hash: 'employees', steps: [`(() => { const field = document.querySelector('.search input'); field.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, 'а'); field.dispatchEvent(new Event('input', { bubbles: true })) })()`] },
   { name: 'Панель новачка', hash: 'employees', steps: [person] },
+  { name: 'Повідомлення відповідальному', hash: 'employees', steps: [person, `document.querySelector('.stage--current dd .text-link').click()`] },
   { name: 'Завершення етапу', hash: 'employees', steps: [person, button('Завершити етап…')] },
   { name: 'Новий співробітник', hash: 'employees', steps: [button('Додати новачка')] },
   { name: 'Запитання про закриття', hash: 'employees', steps: [button('Додати новачка'), `(() => { const select = document.querySelector('dialog select'); select.value = 'qa'; select.dispatchEvent(new Event('change', { bubbles: true })) })()`, `document.querySelector('.panel__header .icon-button').click()`] },

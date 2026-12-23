@@ -2,6 +2,11 @@ import { daysBetween, formatDate, formatDays, formatLongDate } from './dates'
 import { delayText } from './progress'
 import type { NewcomerView } from './progress'
 
+/** Для середини речення. Абревіатури на кшталт «UI» лишаються великими літерами. */
+export function lowerFirst(text: string) {
+  return /^\p{Lu}\p{Ll}/u.test(text) ? text[0].toLowerCase() + text.slice(1) : text
+}
+
 export function leftText(view: NewcomerView, today: string) {
   if (!view.current) return `Завершено ${formatDate(view.finishDate)}`
   const days = daysBetween(today, view.finishDate)

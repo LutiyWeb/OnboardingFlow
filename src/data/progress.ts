@@ -1,5 +1,5 @@
 import { addDays, daysBetween, formatDays } from './dates'
-import type { Feedback, Newcomer, StageRecord, TestResult } from './newcomers'
+import type { Feedback, Newcomer, Notice, StageRecord, TestResult } from './newcomers'
 import { positionPlans } from './plans'
 import type { StageTemplate } from './plans'
 
@@ -155,6 +155,10 @@ export function saveFeedback(person: Newcomer, stageId: string, feedback: Feedba
   return changeStage(person, stageId, (record) => ({
     ...record, feedback: { clear: feedback.clear.trim(), unclear: feedback.unclear.trim() },
   }))
+}
+
+export function saveNotice(person: Newcomer, stageId: string, notice: Notice) {
+  return changeStage(person, stageId, (record) => ({ ...record, notice }))
 }
 
 export function completeStage(person: Newcomer, feedback: Feedback, test: TestResult, today: string) {

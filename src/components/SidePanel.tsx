@@ -12,9 +12,11 @@ export type SidePanelControls = {
 }
 
 /** Єдина бічна панель застосунку: фон, хрестик і Esc закривають її однаково, з однією анімацією. */
-export default function SidePanel({ title, subtitle, dirty = false, onClose, children }: {
+export default function SidePanel({ title, subtitle, variant = 'side', dirty = false, onClose, children }: {
   title: string
   subtitle?: string
+  /** window — невелике вікно по центру, зокрема поверх панелі. */
+  variant?: 'side' | 'window'
   dirty?: boolean
   onClose: () => void
   children: ReactNode | ((controls: SidePanelControls) => ReactNode)
@@ -23,13 +25,19 @@ export default function SidePanel({ title, subtitle, dirty = false, onClose, chi
   const question = useRef<HTMLDivElement>(null)
   const pressedBackdrop = useRef(false)
   const returnFocus = useRef<HTMLElement | null>(null)
+  /** Елемент, з якого панель відкрили мишею: після закриття кільце фокуса на ньому зайве. */
+  const clickedOpener = useRef<HTMLElement | null>(null)
   const [closing, setClosing] = useState(false)
   const [asking, setAsking] = useState(false)
   const titleId = useId()
 
   // Модальний dialog сам тримає фокус і повертає його туди, звідки панель відкрили.
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal()
+    if (!dialog.current?.open) {
+      const opener = document.activeElement as HTMLElement | null
+      clickedOpener.current = opener?.matches(':focus-visible') ? null : opener
+      dialog.current?.showModal()
+    }
     // Інакше після кліку мишею браузер обвів би хрестик кільцем фокуса.
     dialog.current?.focus()
   }, [])
@@ -43,6 +51,10 @@ export default function SidePanel({ title, subtitle, dirty = false, onClose, chi
       // Поле у фокусі передало б кільце кнопці, з якої панель відкрили. Після кліку по фону воно зайве.
       if (pressedBackdrop.current) (document.activeElement as HTMLElement | null)?.blur()
       panel.close()
+      if (clickedOpener.current && clickedOpener.current === document.activeElement) {
+        clickedOpener.current.blur()
+        clickedOpener.current.focus({ preventScroll: true, focusVisible: false })
+      }
     })
   }, [closing])
 
@@ -73,8 +85,10 @@ export default function SidePanel({ title, subtitle, dirty = false, onClose, chi
     dismiss()
   }
 
-  const isBackdrop = (event: MouseEvent<HTMLDialogElement>) =>
-    event.target === event.currentTarget && event.clientX < event.currentTarget.getBoundingClientRect().left
+  function isBackdrop({ target, currentTarget, clientX, clientY }: MouseEvent<HTMLDialogElement>) {
+    const { left, right, top, bottom } = currentTarget.getBoundingClientRect()
+    return target === currentTarget && (clientX < left || clientX > right || clientY < top || clientY > bottom)
+  }
 
   // Рахуємо лише клік, що почався й закінчився на фоні: виділення тексту мишею може закінчитися за межами панелі.
   function handleMouseDown(event: MouseEvent<HTMLDialogElement>) {
@@ -84,7 +98,9 @@ export default function SidePanel({ title, subtitle, dirty = false, onClose, chi
   }
 
   return (
-    <dialog tabIndex={-1} className={'panel' + (closing ? ' is-closing' : '')} ref={dialog} aria-labelledby={titleId} onClose={onClose}
+    <dialog tabIndex={-1} className={'panel' + (variant === 'window' ? ' panel--window' : '') + (closing ? ' is-closing' : '')} ref={dialog} aria-labelledby={titleId}
+      // У React close спливає: закриття вікна всередині не закриває панель.
+      onClose={(event) => { if (event.target === event.currentTarget) onClose() }}
       onCancel={(event) => {
         // cancel спливає і з полів усередині, вони закривають свої підказки самі.
         if (event.target !== event.currentTarget) return

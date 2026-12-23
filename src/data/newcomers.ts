@@ -7,6 +7,9 @@ export type Feedback = { clear: string; unclear: string }
 /** Результат тесту: теми з помилками записані вільним текстом. */
 export type TestResult = { correct: number; total: number; mistakes: string }
 
+/** Повідомлення відповідальному. at — місцевий час 'YYYY-MM-DDTHH:mm:ss'. */
+export type Notice = { to: string; at: string; text: string }
+
 export type StageRecord = {
   /** Відповідає id етапу в плані позиції, порядок той самий. */
   stageId: string
@@ -16,6 +19,8 @@ export type StageRecord = {
   feedback: Feedback
   /** null, доки етап не завершено. У записах, збережених раніше, результату теж немає. */
   test: TestResult | null
+  /** Останнє повідомлення про етап. Якщо його ще не надсилали, поля немає. */
+  notice?: Notice
 }
 
 /** Зберігаємо лише факти. Фініш, прогрес, затримку й статус рахує progress.ts. */

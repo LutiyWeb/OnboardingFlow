@@ -1,0 +1,37 @@
+// Невелике вікно поверх панелі: по центру, на телефоні біля нижнього краю.
+// Рухаємо top і bottom, а не transform, з тієї ж причини, що й у панелі.
+.panel.panel--window {
+  inset: 0;
+  width: min(480px, calc(100% - 32px));
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  border-radius: 8px;
+  box-shadow: var(--shadow-raised);
+  transition: opacity var(--duration-fast) var(--ease-hover), top var(--duration-base) var(--ease-out), bottom var(--duration-base) var(--ease-out);
+  &.is-closing { top: 16px; opacity: 0; }
+}
+@starting-style {
+  .panel.panel--window[open] { top: 16px; opacity: 0; }
+}
+.notice-form { display: grid; gap: 16px; > * { min-width: 0; } }
+.notice-form__last {
+  color: var(--text-secondary);
+  font-size: 13px;
+  p + p { margin-top: 4px; max-height: 120px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+.panel--window .panel__body { padding-bottom: 24px; }
+
+@media (max-width: 480px) {
+  .panel.panel--window {
+    inset: auto 0 0;
+    width: 100%;
+    margin: 0;
+    border-radius: 8px 8px 0 0;
+    &.is-closing { top: auto; bottom: -24px; }
+  }
+  .panel--window .panel__body { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  @starting-style {
+    .panel.panel--window[open] { top: auto; bottom: -24px; }
+  }
+}

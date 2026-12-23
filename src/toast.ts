@@ -33,7 +33,9 @@ export const useToast = () => useToastContext().api
 export function useToastsInside(dialog: RefObject<HTMLDialogElement | null>) {
   const { host } = useToastContext()
   useEffect(() => {
+    // Вікно може бути відкрите поверх панелі, тоді після нього повідомлення повертаються до неї.
+    const previous = host.parentElement
     dialog.current?.append(host)
-    return () => document.body.append(host)
+    return () => (previous?.isConnected ? previous : document.body).append(host)
   }, [dialog, host])
 }

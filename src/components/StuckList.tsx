@@ -1,11 +1,7 @@
 import { formatDays } from '../data/dates'
+import { lowerFirst } from '../data/labels'
 import type { PersonView } from '../data/overview'
 import { positionPlans } from '../data/plans'
-
-// Абревіатури на кшталт «UI» лишаються великими літерами.
-function lowerFirst(text: string) {
-  return /^\p{Lu}\p{Ll}/u.test(text) ? text[0].toLowerCase() + text.slice(1) : text
-}
 
 /** Одне речення замість списку: усі пункти видно в картці співробітника. */
 function describeOpenItems(titles: string[]) {

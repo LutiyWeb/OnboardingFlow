@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatDate, formatDays, formatLongDate } from '../data/dates'
 import type { Newcomer } from '../data/newcomers'
 import { positionPlans } from '../data/plans'
-import { completeStage, delayText, saveFeedback, statusLabels, toggleItem, undoCompletion } from '../data/progress'
+import { draftNotice } from '../data/notice'
+import { completeStage, delayText, saveFeedback, saveNotice, statusLabels, toggleItem, undoCompletion } from '../data/progress'
 import type { NewcomerView } from '../data/progress'
 import { useInbox } from '../data/useInbox'
 import Icon from './Icon'
+import NoticeDialog from './NoticeDialog'
 import SidePanel from './SidePanel'
 import StageBar from './StageBar'
 import StageCard from './StageCard'
@@ -25,6 +27,8 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
   const [dirtyIds, setDirtyIds] = useState<string[]>([])
   const changeDirty = useCallback((id: string, dirty: boolean) =>
     setDirtyIds((ids) => dirty ? [...ids.filter((value) => value !== id), id] : ids.filter((value) => value !== id)), [])
+
+  const [notifying, setNotifying] = useState(false)
 
   // Розкритий лише поточний етап. Коли він змінюється, набір розкритих починається заново.
   const currentId = current?.id
@@ -86,7 +90,7 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
       <ol className="stages" ref={stageList}>
         {view.stages.map((stage, index) => (
           <StageCard key={stage.id} stage={stage} number={index + 1} canUndo={stage === view.lastCompleted}
-            canComplete={person.startDate <= today}
+            canComplete={person.startDate <= today} today={today} onNotify={() => setNotifying(true)}
             open={openIds.includes(stage.id)} onToggle={() => toggleStage(stage.id)}
             onToggleItem={(itemId) => onChange((value) => toggleItem(value, stage.id, itemId))}
             onComplete={(feedback, test) => onChange((value) => completeStage(value, feedback, test, today))}
@@ -95,6 +99,12 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
             onFeedback={(feedback) => onChange((value) => saveFeedback(value, stage.id, feedback))} />
         ))}
       </ol>
+      {notifying && current && (
+        <NoticeDialog to={current.record.responsible} today={today} draft={draftNotice(person, current)}
+          last={current.record.notice?.to === current.record.responsible ? current.record.notice : undefined}
+          onSend={(notice) => onChange((value) => saveNotice(value, current.id, notice))}
+          onClose={() => setNotifying(false)} />
+      )}
     </SidePanel>
   )
 }

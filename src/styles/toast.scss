@@ -29,7 +29,7 @@
 .toast__action { margin-top: 4px; border: 0; background: none; font-weight: 500; }
 
 // Останні кнопки панелі можна прокрутити вище за повідомлення.
-.panel:has(.toast) .panel__body { padding-bottom: 120px; }
+.panel:not(.panel--window):has(.toast) > .panel__inner > .panel__body { padding-bottom: 120px; }
 
 @keyframes toast-in {
   from { opacity: 0; transform: translateY(16px); }

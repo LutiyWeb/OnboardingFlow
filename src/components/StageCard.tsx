@@ -1,6 +1,7 @@
 import { useCallback, useId, useRef, useState } from 'react'
 import { formatDate, formatDays, plural } from '../data/dates'
 import type { Feedback, TestResult } from '../data/newcomers'
+import { noticeTime } from '../data/notice'
 import type { PlanItem } from '../data/plans'
 import { hasTestGaps } from '../data/progress'
 import type { StageState, StageView } from '../data/progress'
@@ -44,14 +45,17 @@ function actualText(stage: StageView) {
   return `${formatDays(actualDays)}, ${formatDate(startedOn)} – ${formatDate(record.completedOn ?? startedOn)}`
 }
 
-export default function StageCard({ stage, number, open, canComplete, canUndo, onToggle, onToggleItem, onComplete, onUndo, onFeedback, onDirtyChange }: {
+export default function StageCard({ stage, number, open, canComplete, canUndo, today, onToggle, onNotify, onToggleItem, onComplete, onUndo, onFeedback, onDirtyChange }: {
   stage: StageView
   number: number
   open: boolean
   /** Етап не можна завершити до першого дня новачка. */
   canComplete: boolean
   canUndo: boolean
+  today: string
   onToggle: () => void
+  /** Відкриває повідомлення відповідальному. */
+  onNotify: () => void
   onToggleItem: (itemId: string) => void
   onComplete: (feedback: Feedback, test: TestResult) => void
   onUndo: () => void
@@ -112,7 +116,19 @@ export default function StageCard({ stage, number, open, canComplete, canUndo, o
           <dl className="facts">
             <div><dt>Орієнтовно</dt><dd>{formatDays(stage.days)}</dd></div>
             <div><dt>Фактично</dt><dd className={stage.delay > 0 ? 'delay-text' : undefined}>{actualText(stage)}</dd></div>
-            <div><dt>Відповідальний</dt><dd>{record.responsible}</dd></div>
+            <div>
+              <dt>Відповідальний</dt>
+              <dd>
+                {state === 'current' && record.responsible
+                  ? <button type="button" className="text-link" aria-haspopup="dialog" aria-label={`Повідомити: ${record.responsible}`} onClick={onNotify}>
+                      {record.responsible}
+                    </button>
+                  : record.responsible}
+              </dd>
+              {state === 'current' && record.notice?.to === record.responsible && (
+                <dd className="stage__notice">Сповіщено {noticeTime(record.notice, today)}</dd>
+              )}
+            </div>
           </dl>
           {group('Процеси', 'process')}
           {group('Документи', 'document')}

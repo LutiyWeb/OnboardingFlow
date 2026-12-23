@@ -15,6 +15,11 @@ function isTestResult(value: unknown) {
     typeof value.mistakes === 'string'
 }
 
+function isNotice(value: unknown) {
+  return isObject(value) && typeof value.to === 'string' && typeof value.text === 'string' &&
+    typeof value.at === 'string' && /T\d{2}:\d{2}/.test(value.at) && isDate(value.at.slice(0, 10))
+}
+
 function isStageRecord(value: unknown, template: StageTemplate): value is StageRecord {
   if (!isObject(value) || !isObject(value.feedback) || !Array.isArray(value.doneItems)) return false
   const { doneItems, feedback } = value
@@ -23,7 +28,8 @@ function isStageRecord(value: unknown, template: StageTemplate): value is StageR
     new Set(doneItems).size === doneItems.length &&
     doneItems.every((id) => template.items.some((item) => item.id === id)) &&
     typeof feedback.clear === 'string' && typeof feedback.unclear === 'string' &&
-    (value.test === null || isTestResult(value.test))
+    (value.test === null || isTestResult(value.test)) &&
+    (value.notice === undefined || isNotice(value.notice))
 }
 
 function isNewcomer(value: unknown): value is Newcomer {

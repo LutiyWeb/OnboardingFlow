@@ -1,6 +1,7 @@
 @use './shell';
 @use './panel';
 @use './side-panel';
+@use './window';
 @use './list';
 @use './search';
 @use './dashboard';
@@ -186,6 +187,7 @@ h2, h3 { font-size: 14px; font-weight: 500; line-height: 20px; }
   text-underline-offset: 4px;
   &:hover { text-decoration-color: var(--text); }
 }
+button.text-link { border: 0; background: none; text-align: left; }
 .surface { border-radius: 8px; background: var(--primary-surface); box-shadow: var(--tile-shadow); }
 .notice {
   margin-bottom: 16px;

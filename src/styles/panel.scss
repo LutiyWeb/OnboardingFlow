@@ -101,6 +101,7 @@
 .stage__marker { display: grid; place-items: center; width: 16px; height: 16px; flex: none; color: var(--success); }
 .stage__title { flex: 1; min-width: 0; color: var(--text-secondary); transition: color var(--duration-fast) var(--ease-hover); }
 .stage__test { display: block; color: var(--text-secondary); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.stage__notice { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
 .stage__state { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
 
 // Пройдений — галочка на заливці, поточний — піднята картка з тінню, майбутній — порожнє коло без тла.
