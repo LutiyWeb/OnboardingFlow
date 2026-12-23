@@ -23,7 +23,7 @@ export default function Sidebar({ page, collapsed, onToggle, onExit }: {
     <aside className="sidebar">
       <Brand />
       <button type="button" className="sidebar__toggle" aria-label={toggleTitle} aria-expanded={!collapsed} onClick={onToggle}>
-        <Icon name="chevron" size={16} /><span className="sidebar__tip" aria-hidden="true">{toggleTitle}</span>
+        <Icon name="chevron" size={14} /><span className="sidebar__tip" aria-hidden="true">{toggleTitle}</span>
       </button>
       <nav className="sidebar__nav" aria-label="Головне меню">
         {pages.map(({ id, title, short, icon }) => (

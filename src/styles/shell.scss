@@ -34,22 +34,24 @@
   }
 }
 .brand__logo { flex: none; }
-// У рядку з логотипом біля правого краю. У згорнутому меню з'їжджає під логотип, а розділи так само плавно звільняють місце.
+// Лежить на краю меню на висоті логотипа. Їде разом із краєм лише по горизонталі, обертається тільки стрілка.
 .sidebar__toggle {
   position: absolute;
-  top: 22px;
-  right: 12px;
+  top: 26px;
+  right: -12px;
+  z-index: 1;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   border: 0;
-  border-radius: 6px;
-  background: rgb(0 0 0 / .05);
-  color: var(--secondary-text);
-  transition: top var(--duration-base) var(--ease-out), right var(--duration-base) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-hover);
-  &:hover { background: rgb(0 0 0 / .1); }
+  border-radius: 50%;
+  background: var(--primary-surface);
+  box-shadow: var(--tile-shadow);
+  color: var(--text-secondary);
+  &:hover { background: var(--secondary-track); color: var(--text); }
+  // Зона натискання 36px.
+  &::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
   > svg { transform: rotate(180deg); transition: transform var(--duration-base) var(--ease-out); }
 }
 .sidebar__tip { display: none; }
@@ -58,7 +60,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   margin-top: 24px;
-  transition: margin-top var(--duration-base) var(--ease-out);
 }
 .nav-item {
   display: flex;
@@ -141,8 +142,7 @@
   }
   .is-collapsed {
     .brand > span:last-child { opacity: 0; }
-    .sidebar__nav { margin-top: 56px; }
-    .sidebar__toggle { top: 60px; right: 14px; > svg { transform: none; } }
+    .sidebar__toggle > svg { transform: none; }
     .sidebar__tip { display: block; @include label-tip; }
     .sidebar__toggle:is(:hover, :focus-visible) .sidebar__tip { @include label-tip-shown; }
     .identity { padding: 0; opacity: 0; }
