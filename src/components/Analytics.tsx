@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { analyticsOf, isBottleneck } from '../data/analytics'
-import type { PeriodId, PeriodStats, StageStat } from '../data/analytics'
+import type { PeriodId, StageStat } from '../data/analytics'
 import { createDemoArchive } from '../data/archive'
 import { formatDate, formatDays } from '../data/dates'
 import type { Newcomer } from '../data/newcomers'
@@ -12,7 +12,7 @@ const periods: { id: PeriodId; title: string; before: string }[] = [
 ]
 const maxStages = 4
 
-/** Менше значення краще: частка затримок або перевищення плану. */
+/** Менше значення краще: частка затримок або відхилення від плану. */
 function Verdict({ now, before }: { now: number | null; before: number | null }) {
   if (now === null || before === null) return null
   if (now === before) return <span className="verdict">без змін</span>
@@ -21,8 +21,8 @@ function Verdict({ now, before }: { now: number | null; before: number | null })
     : <span className="verdict verdict--worse">гірше</span>
 }
 
-const overrun = ({ averageDays, plannedDays }: PeriodStats) =>
-  averageDays === null || plannedDays === null ? null : averageDays - plannedDays
+const formatDeviation = (days: number) =>
+  days > 0 ? `+${formatDays(days)}` : days < 0 ? `−${formatDays(-days)}` : 'За планом'
 
 export default function Analytics({ newcomers, today }: { newcomers: Newcomer[]; today: string }) {
   const [periodId, setPeriodId] = useState<PeriodId>('month')
@@ -59,12 +59,12 @@ export default function Analytics({ newcomers, today }: { newcomers: Newcomer[];
           </dd>
         </div>
         <div>
-          <dt>Середня тривалість</dt>
-          <dd>{now.averageDays === null || now.plannedDays === null ? 'Ніхто не завершив'
-            : <><strong>{formatDays(now.averageDays)}</strong> план {now.plannedDays}</>}</dd>
+          <dt>Відхилення від плану</dt>
+          <dd>{now.averageDeviation === null ? 'Ніхто не завершив'
+            : <><strong>{formatDeviation(now.averageDeviation)}</strong> у середньому{now.averageDeviation < 0 && ', швидше'}</>}</dd>
           <dd className="metrics__before">
-            {period.before}: {before.averageDays === null ? 'немає даних' : `${formatDays(before.averageDays)}, план ${before.plannedDays}`}
-            <Verdict now={overrun(now)} before={overrun(before)} />
+            {period.before}: {before.averageDeviation === null ? 'немає даних' : formatDeviation(before.averageDeviation).toLowerCase()}
+            <Verdict now={now.averageDeviation} before={before.averageDeviation} />
           </dd>
         </div>
       </dl>

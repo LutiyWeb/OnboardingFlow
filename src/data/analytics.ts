@@ -21,9 +21,11 @@ export type PeriodStats = {
   finished: number
   /** Вклалися в термін усієї програми. */
   onTime: number
-  /** Середня тривалість тих, хто завершив, null, якщо таких немає. */
-  averageDays: number | null
-  plannedDays: number | null
+  /**
+   * На скільки днів у середньому розійшлися з планом ті, хто завершив: більше нуля — довше, null — ніхто не завершив.
+   * Кожного порівнюємо з терміном його позиції, бо самі терміни в позицій різні.
+   */
+  averageDeviation: number | null
   /** Усі, хто проходив адаптацію в цей період, і ті з них, хто тоді затримувався. */
   active: number
   delayed: number
@@ -70,8 +72,7 @@ function statsOf(people: Newcomer[], from: string, to: string, today: string): P
     from, to, active, delayed,
     finished: finished.length,
     onTime: finished.filter(({ actual, planned }) => actual <= planned).length,
-    averageDays: average(finished.map(({ actual }) => actual)),
-    plannedDays: average(finished.map(({ planned }) => planned)),
+    averageDeviation: average(finished.map(({ actual, planned }) => actual - planned)),
     delayedShare: active ? Math.round((delayed / active) * 100) : null,
     stages: [...stages.values()].filter((stage) => stage.delayed > 0)
       .sort((a, b) => b.delayed - a.delayed || b.delayed / b.people - a.delayed / a.people),
