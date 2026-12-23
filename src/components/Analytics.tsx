@@ -84,7 +84,7 @@ function StageStats({ stages }: { stages: StageStat[] }) {
   return (
     <ul className="bottlenecks">
       {stages.map((stage, index) => {
-        // Червоний лише один: найгірший етап, і тільки якщо справа справді в ньому.
+        // Виділяємо лише найгірший етап, і тільки якщо справа справді в ньому.
         const worst = index === 0 && isBottleneck(stage)
         return (
           <li className={worst ? 'is-worst' : undefined} key={stage.title}>
@@ -92,7 +92,10 @@ function StageStats({ stages }: { stages: StageStat[] }) {
               {stage.title}
               <p>{worst ? 'Затримується щонайменше половина, перевірте сам етап' : stage.position ?? 'Усі позиції'}</p>
             </div>
-            <div className="bottlenecks__bar" aria-hidden="true" style={{ '--people': stage.people / mostPeople, '--delayed': stage.delayed / stage.people } as CSSProperties}><i /></div>
+            <div className="bottlenecks__bar" aria-hidden="true" style={{ '--people': stage.people / mostPeople } as CSSProperties}>
+              <i style={{ flexGrow: stage.delayed }} />
+              {stage.people > stage.delayed && <i style={{ flexGrow: stage.people - stage.delayed }} />}
+            </div>
             <span>{stage.delayed} з {stage.people} із затримкою</span>
           </li>
         )

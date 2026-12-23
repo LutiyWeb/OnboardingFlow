@@ -21,7 +21,7 @@
 .verdict--better { color: var(--success); }
 .verdict--worse { color: var(--alarm); }
 
-// Довжина смуги: скільки людей проходили етап. Заповнено: скільки з них затрималися.
+// Довжина смуги: скільки людей проходили етап. Червоне: скільки з них затрималися, решта йшла в темпі.
 .bottlenecks {
   margin-top: 4px;
   li {
@@ -34,17 +34,16 @@
     + li { border-top: 1px solid var(--line); }
     &:last-child { padding-bottom: 0; }
   }
-  span { font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
-  .is-worst span { color: var(--alarm); font-weight: 500; }
-  .is-worst i { background: var(--alarm); }
+  span { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+  .is-worst { font-weight: 500; p { font-weight: 400; } span { color: var(--alarm); } }
 }
 .bottlenecks__bar {
   width: calc(var(--people) * 100%);
   height: 6px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--secondary-track);
-  i { display: block; width: calc(var(--delayed) * 100%); height: 100%; background: var(--progress); }
+  display: flex;
+  gap: 2px;
+  i { flex: 1 1 0; min-width: 4px; border-radius: 3px; background: var(--alarm); }
+  i + i { background: var(--progress); }
 }
 
 @media (max-width: 900px) {
