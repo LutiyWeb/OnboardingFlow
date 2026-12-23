@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
-export type Page = 'overview' | 'inbox' | 'employees'
+export type Page = 'overview' | 'inbox' | 'employees' | 'calendar'
 
-const pages: Page[] = ['overview', 'inbox', 'employees']
+const pages: Page[] = ['overview', 'inbox', 'employees', 'calendar']
 
 /** Адреса `#inbox/<id>` відкриває розділ на конкретній картці. */
 export const inboxCardHref = (id: string) => `#inbox/${encodeURIComponent(id)}`

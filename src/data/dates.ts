@@ -47,3 +47,11 @@ export function plural(count: number, one: string, few: string, many: string) {
 export const formatQuestions = (count: number) => plural(count, 'питання чекає', 'питання чекають', 'питань чекають')
 
 export const formatDays = (count: number) => plural(count, 'день', 'дні', 'днів')
+
+const monthFormatter = new Intl.DateTimeFormat('uk-UA', { month: 'long', timeZone: 'UTC' })
+
+/** «Грудень 2026» */
+export function formatMonth(date: string) {
+  const name = monthFormatter.format(new Date(dayNumber(date) * msPerDay))
+  return `${name[0].toUpperCase()}${name.slice(1)} ${date.slice(0, 4)}`
+}

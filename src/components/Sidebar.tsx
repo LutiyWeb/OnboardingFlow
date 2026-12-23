@@ -5,10 +5,11 @@ import Brand from './Brand'
 import Icon from './Icon'
 import type { IconName } from './Icon'
 
-const pages: { id: Page; title: string; icon: IconName }[] = [
+const pages: { id: Page; title: string; short?: string; icon: IconName }[] = [
   { id: 'overview', title: 'Огляд', icon: 'overview' },
-  { id: 'inbox', title: 'Чекають рішення', icon: 'inbox' },
+  { id: 'inbox', title: 'Чекають рішення', short: 'Рішення', icon: 'inbox' },
   { id: 'employees', title: 'Співробітники', icon: 'people' },
+  { id: 'calendar', title: 'Календар', icon: 'calendar' },
 ]
 
 /** На комп’ютері меню збоку, його можна згорнути до іконок. На телефоні розділи стоять унизу екрана. */
@@ -25,10 +26,11 @@ export default function Sidebar({ page, collapsed, onToggle, onExit }: {
         <Icon name="chevron" size={16} /><span className="sidebar__tip" aria-hidden="true">{toggleTitle}</span>
       </button>
       <nav className="sidebar__nav" aria-label="Головне меню">
-        {pages.map(({ id, title, icon }) => (
+        {pages.map(({ id, title, short, icon }) => (
           <a key={id} href={`#${id}`} className={'nav-item' + (id === page ? ' is-active' : '')}
             aria-current={id === page ? 'page' : undefined}>
-            <Icon name={icon} size={16} /><span className="nav-item__label">{title}</span>
+            <Icon name={icon} size={16} /><span className={'nav-item__label' + (short ? ' has-short' : '')}>{title}</span>
+            {short && <span className="nav-item__short" aria-hidden="true">{short}</span>}
             {id === 'inbox' && newCount > 0 && <span className="nav-item__count"><span className="sr-only">Нових: </span>{newCount}</span>}
           </a>
         ))}

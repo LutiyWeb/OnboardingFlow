@@ -1,0 +1,97 @@
+.calendar {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--primary-surface);
+  box-shadow: var(--tile-shadow);
+}
+.calendar__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  h2 { margin-right: auto; font-size: 16px; line-height: 24px; }
+}
+.calendar__prev svg { transform: rotate(180deg); }
+.calendar__weekdays, .calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.calendar__weekdays {
+  padding-bottom: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  span { padding-left: 8px; }
+}
+.calendar__day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 104px;
+  padding: 8px 4px 4px;
+  border-top: 1px solid var(--line);
+  time {
+    padding-left: 4px;
+    font-size: 13px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  &.is-outside time { color: var(--text-secondary); }
+  &.is-today { background: var(--secondary-light); time { font-weight: 600; } }
+}
+.calendar__dots, .calendar__agenda { display: none; }
+.calendar__empty { padding-top: 12px; border-top: 1px solid var(--line); color: var(--text-secondary); font-size: 13px; }
+
+// Колір позначки: фон і текст задає її вид, форма спільна.
+.mark--forecast { --mark: var(--alarm); --mark-hover: color-mix(in srgb, var(--alarm) 86%, #000); --mark-text: #fff; }
+.mark--on-time { --mark: color-mix(in srgb, var(--progress) 24%, #fff); --mark-hover: color-mix(in srgb, var(--progress) 36%, #fff); }
+.mark--plan { --mark: color-mix(in srgb, var(--alarm) 8%, #fff); --mark-hover: color-mix(in srgb, var(--alarm) 16%, #fff); --mark-text: var(--text-secondary); }
+.mark--completed { --mark: color-mix(in srgb, var(--success) 10%, #fff); --mark-hover: color-mix(in srgb, var(--success) 18%, #fff); }
+.mark {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--mark);
+  color: var(--mark-text, var(--text));
+  font-size: 13px;
+  line-height: 16px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  &:hover { background: var(--mark-hover); }
+  strong { display: block; font-weight: 500; }
+  span { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+  svg { width: 12px; height: 12px; color: var(--success); }
+}
+
+@media (max-width: 960px) {
+  .calendar__weekdays span { padding: 0; text-align: center; }
+  .calendar__day {
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 0;
+    > .mark { display: none; }
+    time { padding: 0; }
+  }
+  .calendar__dots {
+    display: flex;
+    gap: 4px;
+    i { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
+    .mark--forecast { --dot: var(--alarm); }
+    .mark--on-time { --dot: var(--progress); }
+    .mark--plan { --dot: color-mix(in srgb, var(--alarm) 32%, #fff); }
+    .mark--completed { --dot: var(--success); }
+  }
+  .calendar__agenda {
+    display: grid;
+    li {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 8px;
+      padding-block: 8px;
+      border-top: 1px solid var(--line);
+    }
+    li:last-child { padding-bottom: 0; }
+    time { padding-top: 12px; font-size: 13px; line-height: 20px; }
+    div { display: grid; gap: 4px; }
+    .mark { min-height: 44px; }
+  }
+}

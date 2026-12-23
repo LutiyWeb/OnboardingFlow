@@ -2,6 +2,7 @@ const paths = {
   brand: 'M4 5v14h16M7 15l4-4 3 2.5L20 7m-5 0h5v5',
   overview: 'M4 4h7v9H4V4Zm9 0h7v5h-7V4Zm0 9h7v7h-7v-7Zm-9 4h7v3H4v-3Z',
   inbox: 'M3 13h5l2 3h4l2-3h5M5.5 5h13L21 13v6H3v-6L5.5 5Z',
+  calendar: 'M8 3v4m8-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z',
   people: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
   chevron: 'm9 18 6-6-6-6',
   check: 'm5 12 4 4L19 6',

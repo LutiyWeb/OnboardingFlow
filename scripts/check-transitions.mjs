@@ -22,6 +22,7 @@ const screens = [
   { name: 'Згорнуте меню', hash: 'overview', steps: [button('Згорнути меню')] },
   { name: 'Нижня панель', hash: 'overview', width: 375, steps: [] },
   { name: 'Співробітники', hash: 'employees', steps: [] },
+  { name: 'Календар', hash: 'calendar', steps: [`document.querySelector('[aria-label="Наступний місяць"]').click()`] },
   { name: 'Пошук', hash: 'employees', steps: [`(() => { const field = document.querySelector('.search input'); field.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, 'а'); field.dispatchEvent(new Event('input', { bubbles: true })) })()`] },
   { name: 'Панель новачка', hash: 'employees', steps: [person] },
   { name: 'Повідомлення відповідальному', hash: 'employees', steps: [person, `document.querySelector('.stage--current dd .text-link').click()`] },

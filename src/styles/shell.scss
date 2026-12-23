@@ -79,6 +79,7 @@
   &:hover { background: rgb(0 0 0 / .04); color: var(--secondary-text); }
   &.is-active { background: var(--primary-surface); color: var(--secondary-text); font-weight: 500; }
 }
+.nav-item__short { display: none; }
 .nav-item__count {
   min-width: 20px;
   padding-inline: 4px;
@@ -198,7 +199,7 @@
   .sidebar__nav {
     position: fixed;
     inset: auto 0 0;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, auto);
     margin: 0;
     padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     background: var(--secondary);
@@ -217,6 +218,9 @@
       text-align: center;
       svg { width: 20px; height: 20px; }
     }
+    // Чотири розділи не вміщають довгу назву: видно коротку, скринрідер читає повну.
+    .nav-item__label.has-short { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; }
+    .nav-item__short { display: block; }
     .nav-item__count { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 16px; margin: 0; font-size: 12px; line-height: 16px; }
   }
   .workspace { padding: 20px 16px calc(24px + var(--bottom-bar)); }
