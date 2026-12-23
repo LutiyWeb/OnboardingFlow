@@ -113,7 +113,8 @@
   &.is-delayed { --stage-color: var(--alarm); }
   .stage__marker { border: 5px solid var(--stage-color); border-radius: 50%; }
   .stage__title { color: var(--text); font-weight: 500; }
-  .stage__state { color: var(--stage-color); font-weight: 500; }
+  .stage__state { color: var(--text); font-weight: 500; }
+  &.is-delayed .stage__state { color: var(--alarm); }
 }
 .stage__body { display: grid; gap: 16px; padding: 4px 16px 16px 40px; }
 .stage__items {
