@@ -92,7 +92,7 @@ function delayCards(newcomers: Newcomer[], today: string) {
 function testCards(newcomers: Newcomer[], today: string) {
   return weakResults(newcomers, today).map(({ person, stage, result }): InboxCard => ({
     id: `test:${person.id}:${stage.id}`, kind: 'test', newcomerId: person.id, name: person.name,
-    text: `Етап «${stage.title}»: ${result.correct} з ${result.total} правильних`,
+    text: `Етап «${stage.title}»: ${result.correct}\u00a0з\u00a0${result.total} правильних`,
     reason: result.mistakes ? `Помилки: ${result.mistakes}` : `Відповідальний: ${stage.record.responsible}`,
     since: stage.record.completedOn ?? today,
   }))

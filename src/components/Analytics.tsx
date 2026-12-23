@@ -47,8 +47,8 @@ export default function Analytics({ newcomers, today }: { newcomers: Newcomer[];
       <dl className="metrics">
         <div>
           <dt>Завершили адаптацію</dt>
-          <dd><strong>{now.finished}</strong> {now.finished > 0 && `${now.onTime} у строк`}</dd>
-          <dd className="metrics__before">{period.before}: {before.finished}{before.finished > 0 && `, ${before.onTime} у строк`}</dd>
+          <dd><strong>{now.finished}</strong> {now.finished > 0 && `${now.onTime}\u00a0у\u00a0строк`}</dd>
+          <dd className="metrics__before">{period.before}: {before.finished}{before.finished > 0 && `, ${before.onTime}\u00a0у\u00a0строк`}</dd>
         </div>
         <div>
           <dt>Були із затримкою</dt>
