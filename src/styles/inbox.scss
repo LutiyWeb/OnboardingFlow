@@ -81,8 +81,7 @@ html:has(.tile.is-lifted) * { cursor: grabbing; }
   width: 100%;
   margin-top: 12px;
   p { color: var(--text-secondary); font-size: 13px; }
-  // Порівну в рядок, а якщо підписи не вміщаються за шириною картки, одна під одною.
-  .button { flex: 1 1 0; }
+  .actions { --action: 104px; }
 }
 
 @keyframes tile-arrive { from { background: var(--secondary-track); } }

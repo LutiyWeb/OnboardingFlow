@@ -121,8 +121,10 @@ export default function SidePanel({ title, subtitle, variant = 'side', dirty = f
           {asking && (
             <div className="panel__question" ref={question} tabIndex={-1} role="alertdialog" aria-labelledby={`${titleId}-question`}>
               <p id={`${titleId}-question`}>Закрити без збереження?</p>
-              <button type="button" className="button button--soft" onClick={close}>Закрити</button>
-              <button type="button" className="button button--soft" onClick={keepEditing}>Продовжити</button>
+              <div className="actions">
+                <button type="button" className="button button--soft" onClick={close}>Закрити</button>
+                <button type="button" className="button button--soft" onClick={keepEditing}>Продовжити</button>
+              </div>
             </div>
           )}
         </header>

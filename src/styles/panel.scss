@@ -185,16 +185,20 @@
   dt { color: var(--text-secondary); font-size: 13px; }
   dd { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
-.feedback-form { display: grid; gap: 12px; max-width: 520px; > p { color: var(--text-secondary); font-size: 13px; } }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-// Дві дії порівну. Одна кнопка займає ту саму половину.
-.actions--pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.feedback-form { display: grid; gap: 12px; > p { color: var(--text-secondary); font-size: 13px; } }
+// Ряд кнопок на всю ширину блоку, порівну. --action: ширина під найдовший підпис ряду. Де вона не вміщається, кнопки стають одна під одною.
+.actions {
+  --action: 144px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--action)), 1fr));
+  gap: 8px;
+}
+.actions--long { --action: 200px; }
 
 @media (max-width: 480px) {
   .panel__header, .panel__body { padding-inline: 16px; }
   .panel__watcher { display: block; &::before { content: none; } }
-  .actions--pair .button { padding-inline: 8px; }
-  .card-details .actions--pair { grid-template-columns: minmax(0, 1fr); }
+  .actions .button { padding-inline: 8px; }
   .stage__body { padding-left: 16px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -205,4 +209,3 @@
 
 // Сама панель отримує фокус лише для читання з екрана, кільце їй не потрібне.
 .panel:focus { outline: none; }
-@media (max-width: 360px) { .actions--pair { grid-template-columns: minmax(0, 1fr); } }

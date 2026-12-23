@@ -1,16 +1,13 @@
 // Запитання про незбережене стоїть у шапці панелі, тому його видно за будь-якої прокрутки.
 .panel__header:has(.panel__question) { flex-wrap: wrap; > div:first-child { flex: 1; } }
 .panel__question {
-  display: flex;
+  display: grid;
   flex: 1 0 100%;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
   &:focus { outline: none; }
-  p { flex: 1 1 auto; color: var(--text); font-size: 14px; font-weight: 500; }
+  p { color: var(--text); font-size: 14px; font-weight: 500; }
   // Тло шапки таке саме, як у другорядної кнопки, тому тут кнопки білі.
   .button { background: var(--primary-surface); &:hover { background: var(--secondary-track); } }
-  @media (max-width: 480px) { p { flex-basis: 100%; } }
 }
 // Форма всередині панелі тримає ті самі відступи, що й решта вмісту.
 .new-newcomer { display: grid; gap: 20px; > * { min-width: 0; } }

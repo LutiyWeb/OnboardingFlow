@@ -153,13 +153,13 @@ export default function StageCard({ stage, number, open, canComplete, canUndo, t
               onDirtyChange={reportDirty} onSubmit={submit} onCancel={closeForm} />
           )}
           {!editing && state === 'current' && (
-            <div className="actions actions--pair">
+            <div className="actions">
               {canComplete && <button type="button" className="button button--primary" onClick={() => setEditing(true)}>Завершити етап</button>}
               {watchButton}
             </div>
           )}
           {!editing && state === 'completed' && (
-            <div className="actions">
+            <div className="actions actions--long">
               <button type="button" className="button button--soft" onClick={() => setEditing(true)}>
                 {clear || unclear ? 'Змінити фідбек' : 'Додати фідбек'}
               </button>

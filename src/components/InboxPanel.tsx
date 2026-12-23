@@ -76,7 +76,7 @@ function Details({ card, decision, person, onOpenNewcomer }: {
         {decision?.state === 'done' && <div><dt>Закрито</dt><dd>{formatDate(decision.doneOn)}</dd></div>}
       </dl>
       {decision?.state === 'done' && <dl><dt>Рішення</dt><dd>{decision.resolution}</dd></dl>}
-      <div className="actions actions--pair">
+      <div className="actions actions--long">
         <button type="button" className="button button--soft" onClick={onOpenNewcomer}>Відкрити картку новачка</button>
         {person && <WatchButton person={person} />}
       </div>
