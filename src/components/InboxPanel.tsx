@@ -4,9 +4,12 @@ import { formatDate, todayDate } from '../data/dates'
 import { formatStamp, statusTitles } from '../data/history'
 import { kindTitles, waitText } from '../data/inbox'
 import type { InboxCard, InboxDecision } from '../data/inbox'
+import type { Newcomer } from '../data/newcomers'
 import { useInbox } from '../data/useInbox'
+import { useNewcomers } from '../data/useNewcomers'
 import { demoUser } from '../session'
 import SidePanel from './SidePanel'
+import WatchButton, { WatchSubtitle } from './WatchButton'
 
 const tabs = [{ id: 'details', title: 'Деталі' }, { id: 'history', title: 'Історія' }] as const
 type TabId = typeof tabs[number]['id']
@@ -26,6 +29,7 @@ function InboxPanel({ card, decision, onClose, onOpenNewcomer }: {
 }) {
   const [tab, setTab] = useState<TabId>('details')
   const baseId = useId()
+  const person = useNewcomers().newcomers.find(({ id }) => id === card.newcomerId)
 
   function switchTab(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
@@ -35,7 +39,8 @@ function InboxPanel({ card, decision, onClose, onOpenNewcomer }: {
   }
 
   return (
-    <SidePanel title={card.name} subtitle={kindTitles[card.kind]} onClose={onClose}>
+    <SidePanel title={card.name} onClose={onClose}
+      subtitle={<WatchSubtitle text={kindTitles[card.kind]} person={person} />}>
       <div className="tabs" role="tablist" aria-label="Картка" onKeyDown={switchTab}>
         {tabs.map(({ id, title }) => (
           <button type="button" role="tab" key={id} id={`${baseId}-${id}`} aria-selected={tab === id}
@@ -44,14 +49,16 @@ function InboxPanel({ card, decision, onClose, onOpenNewcomer }: {
       </div>
       <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-${tab}`}>
         {tab === 'details'
-          ? <Details card={card} decision={decision} onOpenNewcomer={() => onOpenNewcomer(card.newcomerId)} />
+          ? <Details card={card} decision={decision} person={person} onOpenNewcomer={() => onOpenNewcomer(card.newcomerId)} />
           : <History card={card} />}
       </div>
     </SidePanel>
   )
 }
 
-function Details({ card, decision, onOpenNewcomer }: { card: InboxCard; decision?: InboxDecision; onOpenNewcomer: () => void }) {
+function Details({ card, decision, person, onOpenNewcomer }: {
+  card: InboxCard; decision?: InboxDecision; person?: Newcomer; onOpenNewcomer: () => void
+}) {
   const today = todayDate()
   return (
     <div className="card-details">
@@ -69,8 +76,9 @@ function Details({ card, decision, onOpenNewcomer }: { card: InboxCard; decision
         {decision?.state === 'done' && <div><dt>Закрито</dt><dd>{formatDate(decision.doneOn)}</dd></div>}
       </dl>
       {decision?.state === 'done' && <dl><dt>Рішення</dt><dd>{decision.resolution}</dd></dl>}
-      <div className="actions">
+      <div className="actions actions--pair">
         <button type="button" className="button button--soft" onClick={onOpenNewcomer}>Відкрити картку новачка</button>
+        {person && <WatchButton person={person} />}
       </div>
     </div>
   )

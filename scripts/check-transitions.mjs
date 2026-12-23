@@ -28,10 +28,10 @@ const screens = [
   { name: 'Відстежується', hash: 'employees', steps: [person, button('Відстежувати')] },
   { name: 'Мої', hash: 'employees', steps: [person, button('Відстежувати'), `document.querySelector('.panel__header .icon-button').click()`, button('Мої 1')] },
   { name: 'Повідомлення відповідальному', hash: 'employees', steps: [person, `document.querySelector('.stage--current dd .text-link').click()`] },
-  { name: 'Завершення етапу', hash: 'employees', steps: [person, button('Завершити етап…')] },
+  { name: 'Завершення етапу', hash: 'employees', steps: [person, button('Завершити етап')] },
   { name: 'Новий співробітник', hash: 'employees', steps: [button('Додати новачка')] },
   { name: 'Запитання про закриття', hash: 'employees', steps: [button('Додати новачка'), `(() => { const select = document.querySelector('dialog select'); select.value = 'qa'; select.dispatchEvent(new Event('change', { bubbles: true })) })()`, `document.querySelector('.panel__header .icon-button').click()`] },
-  { name: 'Повідомлення', hash: 'employees', steps: [person, button('Завершити етап…'), button('Завершити етап')] },
+  { name: 'Повідомлення', hash: 'employees', steps: [person, button('Завершити етап'), button('Завершити етап')] },
 ]
 
 // Виконується на сторінці.

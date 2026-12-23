@@ -1,4 +1,5 @@
 import { useCallback, useId, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { formatDate, formatDays, plural } from '../data/dates'
 import type { Feedback, TestResult } from '../data/newcomers'
 import { noticeTime } from '../data/notice'
@@ -45,7 +46,7 @@ function actualText(stage: StageView) {
   return `${formatDays(actualDays)}, ${formatDate(startedOn)} – ${formatDate(record.completedOn ?? startedOn)}`
 }
 
-export default function StageCard({ stage, number, open, canComplete, canUndo, today, onToggle, onNotify, onToggleItem, onComplete, onUndo, onFeedback, onDirtyChange }: {
+export default function StageCard({ stage, number, open, canComplete, canUndo, today, watchButton, onToggle, onNotify, onToggleItem, onComplete, onUndo, onFeedback, onDirtyChange }: {
   stage: StageView
   number: number
   open: boolean
@@ -53,6 +54,8 @@ export default function StageCard({ stage, number, open, canComplete, canUndo, t
   canComplete: boolean
   canUndo: boolean
   today: string
+  /** Стоїть у парі із завершенням поточного етапу. */
+  watchButton: ReactNode
   onToggle: () => void
   /** Відкриває повідомлення відповідальному. */
   onNotify: () => void
@@ -149,13 +152,17 @@ export default function StageCard({ stage, number, open, canComplete, canUndo, t
               note={state === 'current' && left > 0 ? `Не відмічено ${plural(left, 'пункт', 'пункти', 'пунктів')}. Етап усе одно можна завершити.` : undefined}
               onDirtyChange={reportDirty} onSubmit={submit} onCancel={closeForm} />
           )}
-          {!editing && (state === 'completed' || (state === 'current' && canComplete)) && (
+          {!editing && state === 'current' && (
+            <div className="actions actions--pair">
+              {canComplete && <button type="button" className="button button--primary" onClick={() => setEditing(true)}>Завершити етап</button>}
+              {watchButton}
+            </div>
+          )}
+          {!editing && state === 'completed' && (
             <div className="actions">
-              {state === 'current'
-                ? <button type="button" className="button button--primary" onClick={() => setEditing(true)}>Завершити етап…</button>
-                : <button type="button" className="button button--soft" onClick={() => setEditing(true)}>
-                    {clear || unclear ? 'Змінити фідбек' : 'Додати фідбек'}
-                  </button>}
+              <button type="button" className="button button--soft" onClick={() => setEditing(true)}>
+                {clear || unclear ? 'Змінити фідбек' : 'Додати фідбек'}
+              </button>
               {canUndo && <button type="button" className="button button--soft" onClick={onUndo}>Повернути в роботу</button>}
             </div>
           )}

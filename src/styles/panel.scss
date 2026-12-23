@@ -36,7 +36,7 @@
   z-index: 1;
   top: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   padding: 16px 24px;
   background: var(--secondary-light);
@@ -44,13 +44,14 @@
   p { color: var(--text-secondary); font-size: 13px; }
 }
 .panel__heading { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.panel__watcher { white-space: nowrap; }
-// Шапка бежева, тому кнопка на тон темніша. Ширина стала: текст змінюється, а кнопка не стрибає.
+// Хрестик стоїть навпроти перших двох рядків, навіть якщо ім'я довге.
+.panel__heading:has(> p) ~ .icon-button { margin-top: 6px; }
+.panel__watcher {
+  white-space: nowrap;
+  &::before { content: '· '; }
+  &.is-empty { visibility: hidden; }
+}
 .watch-button {
-  min-width: 156px;
-  flex: none;
-  background: var(--secondary-track);
-  &:hover { background: color-mix(in srgb, var(--secondary-track) 92%, #000); }
   svg {
     fill: transparent;
     color: var(--text-secondary);
@@ -186,10 +187,14 @@
 }
 .feedback-form { display: grid; gap: 12px; max-width: 520px; > p { color: var(--text-secondary); font-size: 13px; } }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+// Дві дії порівну. Одна кнопка займає ту саму половину.
+.actions--pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 @media (max-width: 480px) {
   .panel__header, .panel__body { padding-inline: 16px; }
-  .watch-button { width: 36px; min-width: 0; padding: 0; > span { display: none; } }
+  .panel__watcher { display: block; &::before { content: none; } }
+  .actions--pair .button { padding-inline: 8px; }
+  .card-details .actions--pair { grid-template-columns: minmax(0, 1fr); }
   .stage__body { padding-left: 16px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -200,3 +205,4 @@
 
 // Сама панель отримує фокус лише для читання з екрана, кільце їй не потрібне.
 .panel:focus { outline: none; }
+@media (max-width: 360px) { .actions--pair { grid-template-columns: minmax(0, 1fr); } }

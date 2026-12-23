@@ -10,9 +10,9 @@ import { compareByUrgency, viewOf } from './progress'
  * видно в картці всім. Після завершення адаптації позначка перестає діяти, а якщо
  * етап повернули в роботу, діє знову.
  */
-const inProgress = (person: Newcomer) => person.stages.some(({ completedOn }) => completedOn === null)
+export const canWatch = (person: Newcomer) => person.stages.some(({ completedOn }) => completedOn === null)
 
-export const isWatched = (person: Newcomer) => person.watchedBy === demoUser.name && inProgress(person)
+export const isWatched = (person: Newcomer) => person.watchedBy === demoUser.name && canWatch(person)
 
 export function toggleWatch(person: Newcomer): Newcomer {
   return { ...person, watchedBy: isWatched(person) ? undefined : demoUser.name }

@@ -12,11 +12,9 @@ export type SidePanelControls = {
 }
 
 /** Єдина бічна панель застосунку: фон, хрестик і Esc закривають її однаково, з однією анімацією. */
-export default function SidePanel({ title, subtitle, action, variant = 'side', dirty = false, onClose, children }: {
+export default function SidePanel({ title, subtitle, variant = 'side', dirty = false, onClose, children }: {
   title: string
   subtitle?: ReactNode
-  /** Дія в шапці, ліворуч від хрестика. */
-  action?: ReactNode
   /** wide — ширша панель на великих екранах, window — невелике вікно по центру, зокрема поверх панелі. */
   variant?: 'side' | 'wide' | 'window'
   dirty?: boolean
@@ -117,7 +115,6 @@ export default function SidePanel({ title, subtitle, action, variant = 'side', d
             <h2 id={titleId}>{title}</h2>
             {subtitle && <p>{subtitle}</p>}
           </div>
-          {action}
           <button type="button" className="icon-button" aria-label="Закрити" title="Закрити" onClick={requestClose}>
             <Icon name="close" size={16} />
           </button>
