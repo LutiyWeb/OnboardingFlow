@@ -15,8 +15,8 @@ export type SidePanelControls = {
 export default function SidePanel({ title, subtitle, variant = 'side', dirty = false, onClose, children }: {
   title: string
   subtitle?: string
-  /** window — невелике вікно по центру, зокрема поверх панелі. */
-  variant?: 'side' | 'window'
+  /** wide — ширша панель на великих екранах, window — невелике вікно по центру, зокрема поверх панелі. */
+  variant?: 'side' | 'wide' | 'window'
   dirty?: boolean
   onClose: () => void
   children: ReactNode | ((controls: SidePanelControls) => ReactNode)
@@ -98,7 +98,7 @@ export default function SidePanel({ title, subtitle, variant = 'side', dirty = f
   }
 
   return (
-    <dialog tabIndex={-1} className={'panel' + (variant === 'window' ? ' panel--window' : '') + (closing ? ' is-closing' : '')} ref={dialog} aria-labelledby={titleId}
+    <dialog tabIndex={-1} className={'panel' + (variant === 'side' ? '' : ` panel--${variant}`) + (closing ? ' is-closing' : '')} ref={dialog} aria-labelledby={titleId}
       // У React close спливає: закриття вікна всередині не закриває панель.
       onClose={(event) => { if (event.target === event.currentTarget) onClose() }}
       onCancel={(event) => {

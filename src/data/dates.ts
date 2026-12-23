@@ -27,14 +27,17 @@ export function daysBetween(from: string, to: string) {
 
 const formatter = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
+// День і місяць не розриваються між рядками.
+const keepTogether = (text: string) => text.replaceAll(' ', '\u00a0')
+
 export function formatDate(date: string) {
-  return formatter.format(new Date(dayNumber(date) * msPerDay))
+  return keepTogether(formatter.format(new Date(dayNumber(date) * msPerDay)))
 }
 
 const longFormatter = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
 export function formatLongDate(date: string) {
-  return longFormatter.format(new Date(dayNumber(date) * msPerDay))
+  return keepTogether(longFormatter.format(new Date(dayNumber(date) * msPerDay)))
 }
 
 const pluralRules = new Intl.PluralRules('uk')

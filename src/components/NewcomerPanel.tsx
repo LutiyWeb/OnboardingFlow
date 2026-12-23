@@ -56,7 +56,7 @@ export default function NewcomerPanel({ person, view, today, problem, onChange, 
   }, [currentId])
 
   return (
-    <SidePanel dirty={dirtyIds.length > 0} title={person.name} subtitle={positionPlans[person.position].title} onClose={onClose}>
+    <SidePanel variant="wide" dirty={dirtyIds.length > 0} title={person.name} subtitle={positionPlans[person.position].title} onClose={onClose}>
       {problem && <p className="notice" role="alert">{problem}</p>}
       <p className={view.delay > 0 ? 'delay-text' : undefined} role="status">
         {delayText(view) || (person.startDate > today ? `Починає ${formatLongDate(person.startDate)}` : statusLabels[view.status])}

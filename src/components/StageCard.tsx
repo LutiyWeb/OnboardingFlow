@@ -39,7 +39,7 @@ function actualText(stage: StageView) {
   const { state, startedOn, actualDays, record } = stage
   if (state === 'upcoming' || startedOn === null) return 'Ще не почався'
   if (state === 'current') {
-    return actualDays === 0 ? `Почнеться ${formatDate(startedOn)}` : `Триває ${formatDays(actualDays)}, з ${formatDate(startedOn)}`
+    return actualDays === 0 ? `Почнеться ${formatDate(startedOn)}` : `Триває ${formatDays(actualDays)}, з\u00a0${formatDate(startedOn)}`
   }
   if (actualDays === 0) return `Того ж дня, ${formatDate(startedOn)}`
   return `${formatDays(actualDays)}, ${formatDate(startedOn)} – ${formatDate(record.completedOn ?? startedOn)}`
@@ -113,7 +113,7 @@ export default function StageCard({ stage, number, open, canComplete, canUndo, t
       </h4>
       <div className="stage__collapse" id={bodyId} inert={!open}>
         <div><div className="stage__body">
-          <dl className="facts">
+          <dl className="facts facts--stage">
             <div><dt>Орієнтовно</dt><dd>{formatDays(stage.days)}</dd></div>
             <div><dt>Фактично</dt><dd className={stage.delay > 0 ? 'delay-text' : undefined}>{actualText(stage)}</dd></div>
             <div>
