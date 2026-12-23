@@ -5,6 +5,8 @@
   bottom: 24px;
   width: 360px;
   pointer-events: none;
+  // Над рядом кнопок панелі повідомлення піднімає liftToasts у toast.ts.
+  transition: bottom var(--duration-base) var(--ease-out);
   --toast-shift: 16px;
 }
 .toast {
@@ -40,12 +42,13 @@
   body:has(.shell) > .toasts { bottom: calc(16px + var(--bottom-bar)); }
 }
 
-// Місце біля відкритої панелі вибирає placeToasts у toast.ts.
-.toasts[data-place='side'] { right: calc(var(--panel-size) + 24px); }
-.toasts[data-place='top'] {
-  --toast-shift: -16px;
-  top: var(--panel-header);
-  right: 16px;
-  bottom: auto;
-  width: min(360px, 100% - 32px);
+// На телефоні місце біля відкритої панелі вибирає placeOnPhone у toast.ts.
+@media (max-width: 760px) {
+  .toasts[data-place='top'] {
+    --toast-shift: -16px;
+    top: var(--panel-header);
+    right: 16px;
+    bottom: auto;
+    width: min(360px, 100% - 32px);
+  }
 }

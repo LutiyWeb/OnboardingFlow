@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { placeToasts, ToastContext } from '../toast'
+import { liftToasts, placeOnPhone, ToastContext } from '../toast'
 import type { ToastOptions } from '../toast'
 import Toast from './Toast'
 
@@ -12,7 +12,7 @@ export type ToastItem = ToastOptions & { id: number; leaving: boolean }
 const isSame = (a: ToastOptions, b: ToastOptions) =>
   a.key !== undefined || b.key !== undefined ? a.key === b.key : a.type === b.type && a.title === b.title && a.text === b.text
 
-/** Зайві витісняє найстаріше, але помилка чекає, доки її закриють. */
+/** Зайве місце звільняє найстаріше, але не помилка: вона важливіша за підтвердження. */
 function limit(list: ToastItem[]) {
   let extra = list.length - maxToasts
   return list.filter((item) => item.type === 'error' || extra-- <= 0)
@@ -31,17 +31,27 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.body.append(host)
-    const onResize = () => placeToasts(host)
+    const onResize = () => { placeOnPhone(host); liftToasts(host) }
+    const onScroll = () => liftToasts(host)
     window.addEventListener('resize', onResize)
+    // Панель прокручується сама, її scroll не спливає.
+    window.addEventListener('scroll', onScroll, { capture: true, passive: true })
     return () => {
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('scroll', onScroll, { capture: true })
       host.remove()
     }
   }, [host])
 
+  const shownCount = useRef(0)
+  useLayoutEffect(() => {
+    liftToasts(host, shownCount.current > 0)
+    shownCount.current = items.length
+  }, [items, host])
+
   const show = useCallback((toast: ToastOptions) => {
     const id = ++lastId.current
-    placeToasts(host)
+    placeOnPhone(host)
     setItems((list) => limit([...list.filter((item) => !isSame(item, toast)), { ...toast, id, leaving: false }]))
     return id
   }, [host])

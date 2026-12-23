@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint src vite.config.ts",
     "preview": "vite preview",
-    "check:transitions": "node scripts/check-transitions.mjs"
+    "check:transitions": "node scripts/check-transitions.mjs",
+    "check:toasts": "node scripts/check-toasts.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
