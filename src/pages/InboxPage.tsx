@@ -23,7 +23,11 @@ export default function InboxPage({ cardId }: { cardId: string | null }) {
     if (!card) return
     // Згорнута колонка спершу розкривається, до того місця для картки ще немає.
     const opening = card.closest('.board__collapse')?.getAnimations() ?? []
-    if (opening.length === 0) return card.scrollIntoView({ block: 'center' })
+    if (opening.length === 0) {
+      // Без return: у нових Chrome scrollIntoView повертає Promise, а React прийняв би його за функцію очищення.
+      card.scrollIntoView({ block: 'center' })
+      return
+    }
     void Promise.allSettled(opening.map((animation) => animation.finished)).then(() => card.scrollIntoView({ block: 'center' }))
   }, [cardId])
 
